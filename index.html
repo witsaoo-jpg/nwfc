@@ -61,9 +61,9 @@ main.wrap{padding-top:24px;padding-bottom:32px}
 .sec+.sec{border-top:1px solid var(--line)}
 .sec h3{font-size:19px;font-weight:600;margin-bottom:14px}
 .grid{display:grid;gap:16px}
-.g-unit{grid-template-columns:repeat(12,minmax(0,1fr))}
-.g-unit>:nth-child(1),.g-unit>:nth-child(2){grid-column:span 6}
-.g-unit>:nth-child(3){grid-column:span 3}.g-unit>:nth-child(4){grid-column:span 6}.g-unit>:nth-child(5){grid-column:span 3}
+.g-unit{grid-template-columns:repeat(2,minmax(0,1fr))}
+.shead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px}.shead>div{width:260px;max-width:100%}
+.shifts label{margin-bottom:6px;font-weight:600;font-size:16px}.shifts .pc{display:flex;align-items:center;gap:6px;margin-bottom:8px}.shifts .pc input{width:84px;text-align:center;font-weight:600}
 .g-4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .g-5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .g-adc{grid-template-columns:170px minmax(0,1fr)}
@@ -142,7 +142,8 @@ dialog::backdrop{background:rgba(11,42,49,.6)}
 .wrap{padding:0 14px}.brand span{display:none}.bar{column-gap:0}.acts{gap:6px}.acts .btn{padding:0 14px}.acts .icon{padding:0}
 nav{order:3;width:100%;border-top:1px solid var(--line2)}nav a{flex:1;justify-content:center;padding:0 4px}
 .sec{padding:18px 16px}.phead h2{font-size:21px}
-.g-unit>*,.g-unit>:nth-child(n){grid-column:1/-1}.g-4{grid-template-columns:repeat(2,minmax(0,1fr))}.g-5{grid-template-columns:minmax(0,1fr)}
+.g-unit{grid-template-columns:minmax(0,1fr)}.shifts .pc input{width:58px;padding:0}
+.g-4{grid-template-columns:repeat(2,minmax(0,1fr))}.g-5{grid-template-columns:minmax(0,1fr)}
 .g-5>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}.g-5 label{margin:0}.g-5 .hint{margin:0;grid-row:2}.g-5 .qty{grid-row:1/3;grid-column:2}
 .qty button{display:block}.qty input{width:54px;padding:0}
 #clsTable th:nth-child(4),#clsTable td:nth-child(4){display:none}
@@ -175,7 +176,6 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 #report .gap>div:last-child{text-align:right}#report .gap>div:last-child b{font-size:26px;line-height:1.3}
 #report .sign{display:grid;grid-template-columns:1fr 1fr;gap:70px;margin:90px 24px 0;text-align:center}
 #report .sign div{border-top:1px solid #000;padding-top:8px}
-#report .cr{margin-top:36px;border-top:1px solid #D1D5DB;padding-top:10px;text-align:center;font-size:13px;color:#4B5563}
 </style>
 </head>
 <body class="annual">
@@ -202,9 +202,6 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 <div class="grid g-unit">
 <div><label for="hospital">โรงพยาบาล</label><input id="hospital" type="text" maxlength="150" placeholder="เช่น โรงพยาบาลชลบุรี"></div>
 <div><label for="unitName">หอผู้ป่วย</label><input id="unitName" type="text" maxlength="150" placeholder="เช่น อายุรกรรมหญิง"></div>
-<div><label for="level">ระดับโรงพยาบาล</label><select id="level"><option value="t">ตติยภูมิ</option><option value="s">ทุติยภูมิ</option></select></div>
-<div><label for="wardKind">ประเภทหอผู้ป่วย</label><select id="wardKind"></select></div>
-<div><label for="unitCode">รหัสหน่วยงาน (ถ้ามี)</label><input id="unitCode" type="text" maxlength="60" placeholder="เช่น W01"></div>
 </div>
 <p class="hint" id="saveState" role="status" style="margin-top:12px"></p>
 </div>
@@ -233,7 +230,7 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 </div>
 <div class="sec" id="boxTnmc" hidden>
 <h3>ขั้นที่ 2 ประเภทหอผู้ป่วย</h3>
-<label for="wardKind2">ประเภทหอผู้ป่วย</label><select id="wardKind2"></select>
+<label for="wardType">ประเภทหอผู้ป่วย</label><select id="wardType"></select>
 <p style="margin-top:14px;font-size:22px;font-weight:700" id="tnmcHours"></p>
 <p class="hint" id="tnmcNote"></p>
 </div>
@@ -279,25 +276,11 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 
 <section class="part" aria-labelledby="p3">
 <div class="phead"><h2 id="p3">ส่วนที่ 3 แบ่งเวร เช้า บ่าย ดึก</h2></div>
-<div class="sheet">
-<div class="sec">
-<h3 style="margin-bottom:2px">พยาบาลวิชาชีพ (RN) ขั้นต่ำต่อเวร ตามเกณฑ์สภาการพยาบาล</h3>
-<p class="hint" id="cSub" style="margin:0 0 14px"></p>
-<div class="shifts" id="cShifts" aria-live="polite"></div>
-<div id="cNote" style="margin-top:14px"></div>
-</div>
-<div class="sec">
-<h3 style="margin-bottom:2px">ที่มาและการแบ่งตามภาระงาน</h3>
-<p class="hint" style="margin:0 0 10px">แก้จำนวนผู้ป่วยแต่ละเวรได้ ถ้าไม่กรอก โปรแกรมใช้ค่าที่แสดงเป็นตัวจาง</p>
-<div class="grid" style="grid-template-columns:minmax(0,260px);margin-bottom:10px"><div><label for="shiftPreset">สัดส่วนเวรตามภาระงาน</label><select id="shiftPreset"><option value="ipd">IPD 40 / 30 / 30</option><option value="er">ER 45 / 30 / 25</option><option value="lr">LR 50 / 25 / 25</option><option value="or">OR/AN 70 / 20 / 10</option><option value="custom">กำหนดเอง</option></select></div></div>
-<div class="scroll"><table class="t" style="min-width:320px">
-<thead><tr><th scope="col">เวร</th><th scope="col" id="ptHead">ผู้ป่วยในเวร</th><th scope="col">RN ขั้นต่ำ</th><th scope="col">สัดส่วน (%)</th><th scope="col">แบ่งคนทั้งหน่วยงาน</th></tr></thead>
-<tbody id="shBody"></tbody>
-<tfoot><tr><th scope="row">รวม</th><td></td><td id="shRn"></td><td id="shPct"></td><td id="shAll"></td></tr></tfoot>
-</table></div>
+<div class="sheet sec">
+<div class="shead"><div><label for="shiftPreset">สัดส่วนเวรตามหน่วยงาน</label><select id="shiftPreset"><option value="ipd">IPD 40 / 30 / 30</option><option value="er">ER 45 / 30 / 25</option><option value="lr">LR 50 / 25 / 25</option><option value="or">OR/AN 70 / 20 / 10</option><option value="custom">กำหนดเอง</option></select></div><p>รวม <b id="shPct"></b>%</p></div>
+<div class="shifts" id="shBoxes"></div>
 <p class="note" id="pctWarning" role="status" style="margin-top:12px" hidden>สัดส่วนเวรรวมกันต้องเท่ากับ 100%</p>
-<p class="hint" style="margin-top:12px">ช่อง "แบ่งคนทั้งหน่วยงาน" ยังไม่หักคนที่หยุดหรือลาในวันนั้น ถ้าต้องการจำนวนคนขึ้นเวรตามภาระงานของแต่ละวัน ให้ใช้ <a href="#daily">จัดเวรรายวัน</a></p>
-</div>
+<p class="hint" style="margin-top:12px">แบ่งจากคนทั้งหน่วยงาน ยังไม่หักคนที่หยุดหรือลา ดูจำนวนคนขึ้นเวรต่อวันได้ที่ <a href="#daily">จัดเวรรายวัน</a></p>
 </div>
 </section>
 
@@ -337,7 +320,6 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 <div><dt>สัดส่วนคนที่จัดได้</dt><dd>ใช้เมื่อมีข้อจำกัดด้านบุคลากร เช่น 70–80% ไม่ใช่ Productivity และไม่ได้รับรองความปลอดภัยของผู้ป่วยด้วยตัวเอง</dd></div>
 <div><dt>Productivity</dt><dd>ชม.ที่ผู้ป่วยต้องการ ÷ ชม.ที่พยาบาลขึ้นเวรจริง × 100</dd><dd>90–110% คนเหมาะสมกับงาน ต่ำกว่า 90% คนเกินงาน สูงกว่า 110% คนน้อยเกินไป</dd><dd class="src">กฤษดา แสวงดี (2545 : 31), อิชยา สุวรรณกุล (2567)</dd></div>
 <div><dt>สัดส่วนเวรตามภาระงาน</dt><dd>IPD 40/30/30, ER 45/30/25, LR 50/25/25, OR/AN 70/20/10</dd><dd class="src">อิชยา สุวรรณกุล (2567)</dd></div>
-<div><dt>RN ขั้นต่ำต่อเวร</dt><dd>ผู้ป่วยในเวร × สัดส่วน RN : ผู้ป่วย ปัดเศษขึ้น</dd><dd class="src">สัดส่วนตามเกณฑ์สภาการพยาบาล (2548) เกณฑ์นี้ไม่ได้กำหนดร้อยละของแต่ละเวร</dd></div>
 </dl></div>
 <div class="sheet sec"><h3>ชั่วโมงการพยาบาลตามประเภทผู้ป่วย Warstler (1970)</h3><table class="t"><thead><tr><th scope="col">ประเภท</th><th scope="col">ชม./คน/วัน</th></tr></thead><tbody id="warBody"></tbody></table></div>
 </div>
@@ -385,37 +367,35 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
       const WARSTLER = [[5, 'หนักมาก', 12], [4, 'หนัก', 7.5], [3, 'หนักปานกลาง', 5.5], [2, 'เจ็บป่วยเล็กน้อย', 3.5], [1, 'พักฟื้น', 1.5]];
 
       // สภาการพยาบาล ราชกิจจานุเบกษา เล่ม 122 ตอนที่ 94 ง (3 พ.ย. 2548)
-      // รหัส: [ชื่อ, [ชม., RN, ผู้ป่วย] ทุติยภูมิ, ตติยภูมิ, แบบนับผู้ป่วยในเวร]
-      // stay = ผู้ป่วยนอนอยู่ทุกเวร, flow = ผู้มารับบริการกระจายตามเวร, room = ต้องกรอกจำนวนที่ดูแลพร้อมกัน
+      // รหัส: [ชื่อ, [ชม., RN, ผู้ป่วย] ทุติยภูมิ, ตติยภูมิ]
       const WARDS = {
-        med: ['อายุรกรรม', [6, 1, 4], [6, 1, 4], 'stay'],
-        sur: ['ศัลยกรรม/ศัลยกรรมกระดูก', [4.8, 1, 5], [4.8, 1, 5], 'stay'],
-        tra: ['ศัลยกรรมอุบัติเหตุ/ศัลยกรรมประสาท', [4.8, 1, 5], [6, 1, 4], 'stay'],
-        ped: ['กุมารเวชกรรม', [4, 1, 6], [6, 1, 4], 'stay'],
-        ob: ['สูติกรรม', [4, 1, 6], [4, 1, 6], 'stay'],
-        gyn: ['นรีเวชกรรม', [4, 1, 6], [4, 1, 6], 'stay'],
-        psy: ['จิตเวช', [6, 1, 4], [6, 1, 4], 'stay'],
-        pri: ['หอผู้ป่วยพิเศษ', [6, 1, 4], [6, 1, 4], 'stay'],
-        icu: ['หอผู้ป่วยหนัก (ผู้ใหญ่)', [12, 1, 2], [12, 1, 2], 'stay'],
-        ccu: ['หอผู้ป่วยหนักโรคหัวใจ (ผู้ใหญ่)', null, [16, 1, 1.5], 'stay'],
-        picu: ['หอผู้ป่วยหนัก (เด็ก)', [12, 1, 2], [16, 1, 1.5], 'stay'],
-        sp: ['หน่วยบำบัดเฉพาะ (ไตเทียม รังสีรักษา เคมีบำบัด)', [3, 1, 2], [3, 1, 2], 'room'],
-        opd: ['ผู้ป่วยนอก', [null, 1, 100], [null, 1, 100], 'flow'],
-        er: ['อุบัติเหตุ-ฉุกเฉิน', [null, 1, 10], [null, 1, 10], 'flow'],
-        or: ['ห้องผ่าตัด', [null, 2, 1], [null, 2, 1], 'room'],
-        an: ['พยาบาลวิสัญญี', [null, 2, 1], [null, 2, 1], 'room'],
-        lr: ['ห้องคลอด', [null, 2, 1], [null, 2, 1], 'room']
+        med: ['อายุรกรรม', [6, 1, 4], [6, 1, 4]],
+        sur: ['ศัลยกรรม/ศัลยกรรมกระดูก', [4.8, 1, 5], [4.8, 1, 5]],
+        tra: ['ศัลยกรรมอุบัติเหตุ/ศัลยกรรมประสาท', [4.8, 1, 5], [6, 1, 4]],
+        ped: ['กุมารเวชกรรม', [4, 1, 6], [6, 1, 4]],
+        ob: ['สูติกรรม', [4, 1, 6], [4, 1, 6]],
+        gyn: ['นรีเวชกรรม', [4, 1, 6], [4, 1, 6]],
+        psy: ['จิตเวช', [6, 1, 4], [6, 1, 4]],
+        pri: ['หอผู้ป่วยพิเศษ', [6, 1, 4], [6, 1, 4]],
+        icu: ['หอผู้ป่วยหนัก (ผู้ใหญ่)', [12, 1, 2], [12, 1, 2]],
+        ccu: ['หอผู้ป่วยหนักโรคหัวใจ (ผู้ใหญ่)', null, [16, 1, 1.5]],
+        picu: ['หอผู้ป่วยหนัก (เด็ก)', [12, 1, 2], [16, 1, 1.5]],
+        sp: ['หน่วยบำบัดเฉพาะ (ไตเทียม รังสีรักษา เคมีบำบัด)', [3, 1, 2], [3, 1, 2]],
+        opd: ['ผู้ป่วยนอก', [null, 1, 100], [null, 1, 100]],
+        er: ['อุบัติเหตุ-ฉุกเฉิน', [null, 1, 10], [null, 1, 10]],
+        or: ['ห้องผ่าตัด', [null, 2, 1], [null, 2, 1]],
+        an: ['พยาบาลวิสัญญี', [null, 2, 1], [null, 2, 1]],
+        lr: ['ห้องคลอด', [null, 2, 1], [null, 2, 1]]
       };
       const LEVELS = { s: 'ทุติยภูมิ', t: 'ตติยภูมิ' };
       const SHIFTS = [['m', 'เช้า', '08.00–16.00', 'pctMorning'], ['a', 'บ่าย', '16.00–24.00', 'pctAfternoon'], ['n', 'ดึก', '00.00–08.00', 'pctNight']];
       // อิชยา สุวรรณกุล (2567)
       const SHIFT_PRESETS = { ipd: [40, 30, 30], er: [45, 30, 25], lr: [50, 25, 25], or: [70, 20, 10] };
-      const PRESET_OF = { er: 'er', lr: 'lr', or: 'or', an: 'or' };
 
       function wardOf(type) { // 't_med' -> ข้อมูลเกณฑ์ หรือ null
         const [lv, kind] = String(type || '').split('_'), w = WARDS[kind];
         const c = w && (lv === 's' ? w[1] : lv === 't' ? w[2] : null);
-        return c ? { lv, kind, name: w[0], level: LEVELS[lv], hours: c[0], rn: c[1], pt: c[2], count: w[3], ratio: `${c[1]}:${c[2]}`, unit: kind === 'sp' ? 'ชม./ราย' : 'ชม./วันนอน' } : null;
+        return c ? { lv, kind, name: w[0], level: LEVELS[lv], hours: c[0], ratio: `${c[1]}:${c[2]}`, unit: kind === 'sp' ? 'ชม./ราย' : 'ชม./วันนอน' } : null;
       }
 
       // ---------- สร้างส่วนที่ซ้ำกันของหน้า ----------
@@ -436,40 +416,31 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
           $('warBody').append(el('tr', {}, th(`${i} ${name}`), td(h.toFixed(1))));
         });
         SHIFTS.forEach(([k, name, time, pct]) => {
-          const p = el('input', { id: 'sp_' + k, type: 'number', min: 0, step: 'any', inputMode: 'decimal', style: 'width:84px;text-align:center' });
-          p.setAttribute('aria-label', 'ผู้ป่วยในเวร' + name);
-          const q = el('input', { id: pct, type: 'number', min: 0, max: 100, step: 'any', inputMode: 'decimal', style: 'width:72px;text-align:center' });
-          q.setAttribute('aria-label', 'สัดส่วนเวร' + name);
-          $('shBody').append(el('tr', {}, th(name), td(p), el('td', { id: 'rn_' + k }), td(q), el('td', { id: 'all_' + k })));
+          const q = el('input', { id: pct, type: 'number', min: 0, max: 100, step: 'any', inputMode: 'decimal' });
+          $('shBoxes').append(el('div', {}, el('label', { textContent: 'เวร' + name, htmlFor: pct }), el('div', { className: 'pc' }, q, '%'), el('div', { className: 'n' }, el('span', { id: 'all_' + k }), ' ', el('small', { textContent: 'คน' })), el('div', { className: 'tm', textContent: time })));
         });
+        // เฉพาะหน่วยงานที่เกณฑ์กำหนดเป็นชั่วโมง
+        $('wardType').append(new Option('เลือกประเภทหอผู้ป่วย', ''), ...['t', 's'].map(lv => {
+          const g = el('optgroup', { label: 'ระดับ' + LEVELS[lv] });
+          Object.keys(WARDS).map(k => [k, wardOf(lv + '_' + k)]).filter(([, w]) => w?.hours).forEach(([k, w]) => g.append(new Option(`${w.name} - ${w.hours} ${w.unit}`, lv + '_' + k)));
+          return g;
+        }));
         const cell = c => c ? `${c[0] ?? '-'} (${c[1]}:${c[2]})` : 'ไม่กำหนด';
         Object.entries(WARDS).forEach(([k, w]) => $('tnmcBody').append(el('tr', {}, th(w[0] + (k === 'sp' ? ' ชม./ราย' : '')), td(cell(w[1])), td(cell(w[2])))));
       }
 
-      function fillWards(keep) { // รายการประเภทหอเปลี่ยนตามระดับโรงพยาบาล
-        const lv = $('level').value;
-        ['wardKind', 'wardKind2'].forEach(id => {
-          $(id).replaceChildren(new Option('เลือกประเภทหอผู้ป่วย', ''), ...Object.keys(WARDS).filter(k => wardOf(lv + '_' + k)).map(k => {
-            const w = wardOf(lv + '_' + k);
-            return new Option(id === 'wardKind2' ? `${w.name} - ${w.hours ? w.hours + ' ' + w.unit : 'ไม่กำหนดเป็นชั่วโมง'}` : w.name, k);
-          }));
-          $(id).value = keep || '';
-          if ($(id).selectedIndex < 0) $(id).value = '';
-        });
-      }
-
       // ---------- ข้อมูลในหน้า ----------
       const FIELDS = ['hospital', 'unitName', 'adc', 'nhppd', 'constant', 'benefit', 'workHours', 'staffPercentage', 'currentStaff', 'dutyStaff'];
-      const blank = () => ({ adc: '', constant: '1.4', benefit: '1.14', workHours: '7', staffPercentage: '0.7', method: 'class', wardType: 't_', shiftPreset: 'ipd', shiftPlan: { morning: 40, afternoon: 30, night: 30 } });
-      let currentKey = '', dirty = false, myChart = null;
+      const blank = () => ({ adc: '', constant: '1.4', benefit: '1.14', workHours: '7', staffPercentage: '0.7', method: 'class', wardType: '', shiftPreset: 'ipd', shiftPlan: { morning: 40, afternoon: 30, night: 30 } });
+      let currentKey = '', legacyCode = '', dirty = false, myChart = null;
 
       function collect() {
         const d = {};
         FIELDS.forEach(k => { d[k] = $(k).value.trim(); });
-        d.code = $('unitCode').value.trim();
+        d.code = legacyCode; // รหัสจากข้อมูลเวอร์ชันก่อน ใช้บันทึกทับรายการเดิม
         d.unitCode = d.code || [d.hospital, d.unitName].filter(Boolean).join(' '); // รหัสที่ใช้จัดเก็บ
         d.method = $('method').value;
-        d.wardType = $('level').value + '_' + $('wardKind').value;
+        d.wardType = $('wardType').value;
         d.nhppdTable = {};
         d.daily = { pct: $('d_pct').value };
         WARSTLER.forEach(([i, , h]) => {
@@ -478,13 +449,11 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
         });
         d.shiftPreset = $('shiftPreset').value;
         d.shiftPlan = { morning: $('pctMorning').value, afternoon: $('pctAfternoon').value, night: $('pctNight').value };
-        d.shiftPatients = { m: $('sp_m').value, a: $('sp_a').value, n: $('sp_n').value };
         return d;
       }
 
       function apply(src) {
         const d = { ...blank(), ...src };
-        const [lv, kind] = String(d.wardType || '').split('_');
         // ข้อมูลเวอร์ชันก่อน 6 ไม่มี method และอาจบันทึกจากโหมดรายวัน
         if (!src.method && src.unitCode) {
           const w = wardOf(d.wardType), t = d.nhppdTable || {};
@@ -501,14 +470,12 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
         if (d.method === 'manual') $('method').append(new Option('กรอกเอง (ข้อมูลเดิม)', 'manual'));
         FIELDS.forEach(k => { $(k).value = d[k] ?? ''; });
         if (!$('staffPercentage').value) $('staffPercentage').value = '0.7';
-        $('unitCode').value = d.code ?? (src.unitCode || '');
-        $('level').value = lv === 's' ? 's' : 't';
-        fillWards(kind);
+        legacyCode = d.code ?? (src.unitCode || '');
+        $('wardType').value = wardOf(d.wardType)?.hours ? d.wardType : '';
         $('method').value = d.method;
         WARSTLER.forEach(([i]) => { $('pt_' + i).value = d.nhppdTable?.['pt_' + i] || 0; $('d_pt_' + i).value = d.daily?.['pt_' + i] || 0; });
         $('d_pct').value = d.daily?.pct || '1';
         $('pctMorning').value = d.shiftPlan?.morning ?? 40; $('pctAfternoon').value = d.shiftPlan?.afternoon ?? 30; $('pctNight').value = d.shiftPlan?.night ?? 30;
-        SHIFTS.forEach(([k]) => { $('sp_' + k).value = d.shiftPatients?.[k] ?? ''; });
         syncPreset();
       }
 
@@ -526,16 +493,6 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
       function tableTotals(t) {
         return WARSTLER.reduce((s, [i, , h]) => ({ pts: s.pts + num(t?.['pt_' + i]), hours: s.hours + num(t?.['pt_' + i]) * h }), { pts: 0, hours: 0 });
       }
-      // RN ขั้นต่ำต่อเวร = ผู้ป่วยในเวร × RN ÷ ผู้ป่วย ปัดขึ้น
-      function councilShifts(ward, patients, pcts, override) {
-        return SHIFTS.map(([k], i) => {
-          const auto = !ward || ward.count === 'room' ? null : ward.count === 'flow' ? patients * pcts[i] / 100 : patients;
-          const typed = override?.[k] !== undefined && override[k] !== '';
-          const pt = typed ? num(override[k]) : auto;
-          return { auto, pt, rn: ward && pt !== null ? Math.ceil(pt * ward.rn / ward.pt - 1e-9) : null };
-        });
-      }
-
       function compute(d) {
         const r = { ward: wardOf(d.wardType), adc: num(d.adc), c: num(d.constant), b: num(d.benefit), w: num(d.workHours), pct: num(d.staffPercentage) };
         r.table = tableTotals(d.nhppdTable);
@@ -552,12 +509,6 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
         r.pcts = [d.shiftPlan.morning, d.shiftPlan.afternoon, d.shiftPlan.night].map(num);
         r.pctSum = r.pcts.reduce((a, x) => a + x, 0);
         r.all = r.ok ? r.pcts.map(p => Math.round(r.head * p / 100)) : null;
-        r.council = councilShifts(r.ward, r.adc, r.pcts, d.shiftPatients);
-        r.rnReady = !!r.ward && r.council.every(x => x.rn !== null);
-        if (r.rnReady) {
-          r.rnDay = r.council.reduce((s, x) => s + x.rn, 0);
-          r.rnAll = r.rnDay * r.c * r.b; // คนทั้งหน่วยงานที่ต้องมีเพื่อให้ครบทุกเวรเมื่อมีวันหยุดและวันลา
-        }
         return r;
       }
       const gapText = r => r.gap === undefined ? null : r.gap < -0.1 ? `ขาด ${f2(-r.gap)} คน` : r.gap > 0.1 ? `เกิน ${f2(r.gap)} คน` : 'พอดีตามที่คำนวณ';
@@ -565,9 +516,7 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
       const METHOD_NAME = { class: 'จำแนกประเภทผู้ป่วย (Warstler, 1970)', tnmc: 'เกณฑ์ขั้นต่ำสภาการพยาบาล (2548)', manual: 'กรอกเอง (ข้อมูลเดิม)' };
 
       // ---------- แสดงผล ----------
-      function shiftBox(name, time, value, unit, extra) {
-        return el('div', {}, el('div', { className: 'nm', textContent: name }), el('div', { className: 'n' }, String(value), ' ', el('small', { textContent: unit })), el('div', { className: 'tm', textContent: time }), ...(extra ? [el('div', { className: 'tm', textContent: extra })] : []));
-      }
+      const shiftBox = (name, time, value) => el('div', {}, el('div', { className: 'nm', textContent: 'เวร' + name }), el('div', { className: 'n' }, String(value), ' ', el('small', { textContent: 'คน' })), el('div', { className: 'tm', textContent: time }));
       const show = (id, text) => { $(id).hidden = !text; $(id).textContent = text || ''; };
 
       function render() {
@@ -579,8 +528,8 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
         $('sumPt').textContent = +r.table.pts.toFixed(2); $('sumHr').textContent = r.table.hours.toFixed(1);
         show('adcWarning', d.method === 'class' && r.table.pts > 0 && Math.abs(r.table.pts - r.adc) > 0.05 ? `จำแนกไว้ ${+r.table.pts.toFixed(2)} คน แต่ ADC คือ ${r.adc} คน ตรวจจำนวนให้ตรงกันก่อนใช้ผล` : '');
         $('tnmcHours').textContent = w?.hours ? `${w.hours} ${w.unit}` : '';
-        $('tnmcNote').textContent = !w ? 'เลือกประเภทหอผู้ป่วยเพื่อใช้ชั่วโมงการพยาบาลขั้นต่ำ' : !w.hours ? 'เกณฑ์ไม่ได้กำหนดชั่วโมงสำหรับหน่วยงานนี้ ให้ใช้วิธีจำแนกประเภทผู้ป่วย'
-          : w.kind === 'sp' ? `RN : ผู้ป่วย = ${w.ratio} ให้กรอก ADC เป็นจำนวนราย/วัน ถ้าเปิดเฉพาะวันทำการ ให้ปรับค่าคงที่เป็น 1` : `ระดับ${w.level} RN : ผู้ป่วย = ${w.ratio}`;
+        $('tnmcNote').textContent = !w ? 'เลือกประเภทหอผู้ป่วยเพื่อใช้ชั่วโมงการพยาบาลขั้นต่ำ'
+          : w.kind === 'sp' ? 'กรอก ADC เป็นจำนวนราย/วัน ถ้าเปิดเฉพาะวันทำการ ให้ปรับค่าคงที่เป็น 1' : `เกณฑ์ขั้นต่ำระดับ${w.level} RN : ผู้ป่วย = ${w.ratio}`;
         // ขั้นที่ 3
         $('nhppd').readOnly = d.method !== 'manual';
         if (d.method !== 'manual') $('nhppd').value = r.nh === null ? '' : f2(r.nh);
@@ -601,22 +550,8 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
         $('prodS').textContent = p === undefined ? 'กรอกจำนวนคนที่ขึ้นเวรจริง' : prodText(p);
         $('gauge').hidden = p === undefined; $('pin').style.left = Math.min(100, Math.max(0, (p || 0) - 50)) + '%';
         // ส่วนที่ 3
-        $('cSub').textContent = w ? `${w.name} ระดับ${w.level} RN : ผู้ป่วย = ${w.ratio}` : 'เลือกประเภทหอผู้ป่วยในส่วนที่ 1 เพื่อใช้สัดส่วน RN : ผู้ป่วย';
-        $('cShifts').replaceChildren(...SHIFTS.map(([, name, time], i) => shiftBox(name, time, r.council[i].rn ?? dash, 'คน', r.council[i].pt === null ? '' : `ผู้ป่วย ${+r.council[i].pt.toFixed(1)} คน`)));
-        $('ptHead').textContent = w?.count === 'room' ? 'รายที่ดูแลพร้อมกัน' : 'ผู้ป่วยในเวร';
-        $('cNote').replaceChildren();
-        if (w?.count === 'room' && !r.rnReady) $('cNote').append(el('p', { className: 'note', textContent: 'หน่วยงานนี้ให้กรอกจำนวนรายที่ดูแลพร้อมกันของแต่ละเวรในตารางด้านล่าง (เวรที่ไม่เปิดใส่ 0)' }));
-        if (r.rnReady && r.rnDay > 0) {
-          $('cNote').append(el('p', { textContent: `รวม RN ขึ้นเวร ${r.rnDay} คนต่อวัน เมื่อคิดวันหยุดและวันลา ต้องมี RN ทั้งหน่วยงานอย่างน้อย ${f2(r.rnAll)} คน (${r.rnDay} × ${r.c} × ${r.b})` }));
-          if (r.ok && r.head < r.rnAll - 0.005) $('cNote').append(el('p', { className: 'note', style: 'margin-top:10px', textContent: `จำนวนคนจากส่วนที่ 2 (${f2(r.head)} คน) น้อยกว่านี้ จึงจัด RN ให้ครบขั้นต่ำทุกเวรไม่ได้` }));
-        }
-        SHIFTS.forEach(([k], i) => {
-          $('sp_' + k).placeholder = r.council[i].auto === null ? 'ระบุ' : +r.council[i].auto.toFixed(1);
-          $('rn_' + k).textContent = r.council[i].rn ?? dash;
-          $('all_' + k).textContent = r.all ? r.all[i] : dash;
-        });
-        $('shRn').textContent = r.rnReady ? r.rnDay : dash; $('shPct').textContent = +r.pctSum.toFixed(2);
-        $('shAll').textContent = r.all ? r.all.reduce((a, x) => a + x, 0) : dash;
+        SHIFTS.forEach(([k], i) => { $('all_' + k).textContent = r.all ? r.all[i] : dash; });
+        $('shPct').textContent = +r.pctSum.toFixed(2);
         $('pctWarning').hidden = Math.abs(r.pctSum - 100) < 0.01;
         renderDaily(d, r);
         return d;
@@ -628,9 +563,8 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
         $('dPt').textContent = +t.pts.toFixed(2);
         $('dVia').textContent = `${t.hours.toFixed(1)} ชม. ÷ ${r.w} ชม. ต่อคน × ${Math.round(pct * 100)}%`;
         $('dNeed').textContent = need === null ? '–' : f2(need);
-        const c = r.ward && r.ward.count !== 'room' ? councilShifts(r.ward, t.pts, r.pcts) : null;
-        $('dShifts').replaceChildren(...SHIFTS.map(([, name, time], i) => shiftBox(name, time, need === null ? '–' : Math.round(need * r.pcts[i] / 100), 'คน', c ? `RN ขั้นต่ำ ${c[i].rn} คน` : '')));
-        $('dNote').textContent = `แบ่งตามภาระงาน ${r.pcts.join(' / ')} (ปรับได้ในส่วนที่ 3 ของแผนรายปี)` + (c ? ` ส่วน RN ขั้นต่ำมาจากสัดส่วน ${r.ward.ratio} ของสภาการพยาบาล ถ้าจำนวนที่แบ่งได้น้อยกว่า ให้ยึดขั้นต่ำ` : '');
+        $('dShifts').replaceChildren(...SHIFTS.map(([, name, time], i) => shiftBox(name, time, need === null ? '–' : Math.round(need * r.pcts[i] / 100))));
+        $('dNote').textContent = `แบ่งเวร ${r.pcts.join(' / ')} (ปรับได้ในส่วนที่ 3 ของแผนรายปี)`;
       }
 
       function copyToDaily() {
@@ -680,8 +614,8 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
       const okToLeave = () => !dirty || confirm('มีการแก้ไขที่ยังไม่ได้บันทึก ต้องการทิ้งและทำต่อหรือไม่?');
       function newUnit() {
         if (!okToLeave()) return;
-        const hospital = $('hospital').value, level = $('level').value; // โรงพยาบาลเดิม ไม่ต้องกรอกซ้ำ
-        apply({ hospital, wardType: level + '_' }); currentKey = ''; dirty = false; clearTimeout(draftTimer); localStorage.removeItem(DRAFT);
+        const hospital = $('hospital').value; // โรงพยาบาลเดิม ไม่ต้องกรอกซ้ำ
+        apply({ hospital }); currentKey = ''; dirty = false; clearTimeout(draftTimer); localStorage.removeItem(DRAFT);
         render(); setState(); drawTrend(); $('unitName').focus();
       }
       function openUnits() {
@@ -723,12 +657,12 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
       // ---------- รายงาน PDF และ Excel (ใช้ข้อมูลชุดเดียวกัน) ----------
       const CREDITS = ['ผู้ตรวจสอบโปรแกรม : อาจารย์อิชยา สุวรรณกุล', 'พัฒนาโดย พว.วิษณุกรณ์ โอยา (รพ.ชลบุรี)', 'ผลงานลิขสิทธิ์เลขที่ ว1.000136 กรมทรัพย์สินทางปัญญา'];
       function reportData() {
-        const d = collect(), r = compute(d), w = r.ward;
+        const d = collect(), r = compute(d);
         return { d, r, date: new Date().toLocaleDateString('th-TH'), pct: Math.round(r.pct * 100) + '%',
-          ward: w ? `${w.name} (${w.level})` : '-', prod: r.prod === undefined ? '-' : r.prod + '%', gap: r.gap === undefined ? '-' : f2(r.gap) };
+          prod: r.prod === undefined ? '-' : r.prod + '%', gap: r.gap === undefined ? '-' : f2(r.gap) };
       }
 
-      const fileName = d => 'NWFC_' + ([d.hospital, d.unitName || d.code].filter(Boolean).join('_') || 'report').replace(/[^\p{L}\p{M}\p{N}._-]+/gu, '_').slice(0, 80);
+      const fileName = d => 'NWFC_' + ([d.hospital, d.unitName].filter(Boolean).join('_') || 'report').replace(/[^\p{L}\p{M}\p{N}._-]+/gu, '_').slice(0, 80);
 
       function readyToExport(lib) {
         toggleExport(false);
@@ -744,7 +678,7 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
         const cell = (k, v) => el('div', {}, el('span', { textContent: k }), el('b', { textContent: v }));
         $('report').replaceChildren(
           el('div', { className: 'top' }, el('h1', { textContent: 'รายงานการคำนวณอัตรากำลังพยาบาล' }), el('h2', { textContent: '(Nursing Workforce Calculation Report)' }), el('p', { textContent: 'วันที่พิมพ์: ' + x.date })),
-          el('div', { className: 'who' }, el('div', {}, line('โรงพยาบาล', d.hospital), line('หน่วยงาน', d.unitName), line('รหัสหน่วยงาน', d.code)), el('div', {}, line('ประเภทหอผู้ป่วย', x.ward))),
+          el('div', { className: 'who' }, el('div', {}, line('โรงพยาบาล', d.hospital)), el('div', {}, line('หอผู้ป่วย', d.unitName))),
           el('h3', { textContent: '1. ข้อมูลพื้นฐานและตัวแปร (Parameters)' }),
           el('div', { className: 'par' }, cell('ADC/Census', r.adc), cell('NHPPD', f2(r.nh)), cell('Constant', r.c), cell('Benefit FTE', r.b), cell('ชม.ทำงาน/วัน', r.w), cell('Staffing %', x.pct), cell('Productivity จริง', x.prod)),
           el('h3', { textContent: '2. ผลลัพธ์การคำนวณ (Results)' }),
@@ -752,8 +686,7 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
             el('div', { className: 'main' }, el('span', { textContent: `จำนวนคน (Headcount) ที่ ${x.pct}` }), el('b', { textContent: f2(r.head) }), el('span', { textContent: 'คน' }))),
           el('h3', { textContent: '3. การเปรียบเทียบ (Gap Analysis)' }),
           el('div', { className: 'gap' }, el('div', {}, line('จำนวนคนที่มีอยู่จริง', d.currentStaff), line('จำนวนคนที่ต้องการ', f2(r.head))), el('div', {}, el('p', { textContent: 'ผลต่าง (Gap):' }), el('b', { textContent: x.gap }))),
-          el('div', { className: 'sign' }, el('div', { textContent: 'ผู้จัดทำ/คำนวณ' }), el('div', { textContent: 'หัวหน้าหอผู้ป่วย/ผู้ตรวจสอบ' })),
-          el('div', { className: 'cr' }, ...CREDITS.map(t => el('div', { textContent: t }))));
+          el('div', { className: 'sign' }, el('div', { textContent: 'ผู้จัดทำ/คำนวณ' }), el('div', { textContent: 'หัวหน้าหอผู้ป่วย/ผู้ตรวจสอบ' })));
         toast('กำลังสร้าง PDF');
         try {
           await document.fonts?.ready;
@@ -765,7 +698,7 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
       function exportToExcel() {
         if (!readyToExport(window.XLSX)) return;
         const x = reportData(), { d, r } = x, n2 = v => Number(f2(v));
-        const rows = [['Nursing Workforce Calculation Report'], ['Date', x.date], ['Hospital', d.hospital || '-'], ['Unit Name', d.unitName || '-'], ['Unit Code', d.code || '-'], ['Ward Type', x.ward], [],
+        const rows = [['Nursing Workforce Calculation Report'], ['Date', x.date], ['Hospital', d.hospital || '-'], ['Unit Name', d.unitName || '-'], [],
           ['Parameters', 'Value'], ['ADC / Census', r.adc], ['NHPPD', n2(r.nh)], ['Constant', r.c], ['Benefit', r.b], ['Work Hours / Day', r.w], ['Staffing %', x.pct], [],
           ['Results', 'Value'], ['FTE (100%)', n2(r.fte)], [`Required Headcount (${x.pct})`, n2(r.head)], ['Current Staff', d.currentStaff === '' ? '-' : num(d.currentStaff)], ['Gap (Diff)', r.gap === undefined ? '-' : n2(r.gap)], ['Real Productivity', x.prod], [], ...CREDITS.map(t => [t])];
         const ws = XLSX.utils.aoa_to_sheet(rows);
@@ -798,12 +731,6 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
         restore();
         $('form').addEventListener('input', e => {
           const id = e.target.id;
-          if (id === 'level') { fillWards($('wardKind').value); }
-          if (id === 'wardKind' || id === 'wardKind2') {
-            $('wardKind').value = $('wardKind2').value = e.target.value;
-            SHIFTS.forEach(([k]) => { $('sp_' + k).value = ''; });
-            if ($('shiftPreset').value !== 'custom') setPreset(PRESET_OF[e.target.value] || 'ipd');
-          }
           if (id === 'shiftPreset') setPreset(e.target.value);
           if (SHIFTS.some(s => s[3] === id)) syncPreset();
           changed();
@@ -821,7 +748,7 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
       }
 
       // ---------- ตั้งค่า / ติดตั้งแอป ----------
-      const APP_VERSION = '7 (28 ธ.ค. 2569)'; // แก้พร้อมกับ CACHE_NAME ใน sw.js
+      const APP_VERSION = '8 (28 ธ.ค. 2569)'; // แก้พร้อมกับ CACHE_NAME ใน sw.js
       let deferredPrompt = null;
       let justInstalled = false;
 
@@ -973,7 +900,6 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
         if (typeof d.code === 'string') data.code = d.code.slice(0, 60);
         if (d.savedAt) data.savedAt = Number(d.savedAt) || 0;
         const nums = (o, keys) => Object.fromEntries(keys.map(k => [k, num(o?.[k])]));
-        if (d.shiftPatients) data.shiftPatients = nums(d.shiftPatients, ['m', 'a', 'n']);
         if (d.daily) data.daily = nums(d.daily, ['pt_1', 'pt_2', 'pt_3', 'pt_4', 'pt_5', 'pct']);
         const history = (Array.isArray(u.history) ? u.history : []).slice(-12)
           .filter(h => h && Number.isFinite(h.adc) && Number.isFinite(h.headcount))
