@@ -210,10 +210,7 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 <div class="sheet">
 <div class="sec">
 <h3>ขั้นที่ 1 ผู้ป่วยเฉลี่ยต่อวัน</h3>
-<div class="grid g-adc">
-<div><label for="adc">ADC (คน/วัน)</label><input id="adc" type="number" inputmode="decimal" min="0" step="any" class="big"></div>
-<div><label for="method">วิธีหา NHPPD</label><select id="method"><option value="class">จำแนกประเภทผู้ป่วย (Warstler)</option><option value="tnmc">ใช้เกณฑ์ขั้นต่ำสภาการพยาบาล</option></select></div>
-</div>
+<div style="max-width:260px"><label for="adc">ADC (คน/วัน)</label><input id="adc" type="number" inputmode="decimal" min="0" step="any" class="big"></div>
 </div>
 <div class="sec" id="boxClass">
 <h3 style="margin-bottom:2px">ขั้นที่ 2 จำแนกประเภทผู้ป่วย</h3>
@@ -225,11 +222,10 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 </table>
 <p class="note" id="adcWarning" role="status" style="margin-top:12px" hidden></p>
 </div>
-<div class="sec" id="boxTnmc" hidden>
-<h3>ขั้นที่ 2 ประเภทหอผู้ป่วย</h3>
-<label for="wardType">ประเภทหอผู้ป่วย</label><select id="wardType"></select>
-<p style="margin-top:14px;font-size:22px;font-weight:700" id="tnmcHours"></p>
-<p class="hint" id="tnmcNote"></p>
+<div class="sec" id="boxOld" hidden>
+<h3>ขั้นที่ 2 จำแนกประเภทผู้ป่วย</h3>
+<p class="note" id="oldNote"></p>
+<button type="button" class="btn link" style="margin-top:12px" onclick="useClassify()">จำแนกประเภทผู้ป่วยแทน</button>
 </div>
 <div class="sec">
 <h3>ขั้นที่ 3 ค่าที่ใช้ในสูตร</h3>
@@ -304,7 +300,6 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 <div id="page-ref" hidden>
 <div class="phead"><h2>สูตรและเกณฑ์ที่ใช้</h2></div>
 <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
-<div class="stack">
 <div class="sheet sec"><h3>สูตรคำนวณ</h3><dl class="f">
 <div><dt>ADC</dt><dd>จำนวนวันนอนของผู้ป่วยทั้งหมดใน 1 ปี ÷ 365</dd></div>
 <div><dt>NHPPD</dt><dd>ชั่วโมงความต้องการการพยาบาลของผู้ป่วยทุกคนรวมกัน ÷ ADC</dd></div>
@@ -318,11 +313,6 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 <div><dt>สัดส่วนเวรตามภาระงาน</dt><dd>IPD 40/30/30, ER 45/30/25, LR 50/25/25, OR/AN 70/20/10</dd><dd class="src">อิชยา สุวรรณกุล (2567)</dd></div>
 </dl></div>
 <div class="sheet sec"><h3>ชั่วโมงการพยาบาลตามประเภทผู้ป่วย Warstler (1970)</h3><table class="t"><thead><tr><th scope="col">ประเภท</th><th scope="col">ชม./คน/วัน</th></tr></thead><tbody id="warBody"></tbody></table></div>
-</div>
-<div class="sheet sec"><h3 style="margin-bottom:2px">เกณฑ์อัตรากำลังขั้นต่ำ สภาการพยาบาล (2548)</h3><p class="hint" style="margin:0 0 8px">ชั่วโมงการพยาบาลต่อวันนอน และ RN : ผู้ป่วย ในวงเล็บ</p>
-<div class="scroll"><table class="t"><thead><tr><th scope="col">หน่วยงาน</th><th scope="col">ทุติยภูมิ</th><th scope="col">ตติยภูมิ</th></tr></thead><tbody id="tnmcBody"></tbody></table></div>
-<p class="hint" style="margin-top:12px">ถ้าใช้พยาบาลเวชปฏิบัติตรวจรักษาที่ผู้ป่วยนอก ใช้พยาบาล 1 คนต่อผู้ป่วย 30 คน</p>
-<p class="hint">ที่มา: ประกาศสภาการพยาบาล เรื่อง มาตรฐานบริการการพยาบาลและการผดุงครรภ์ระดับทุติยภูมิและระดับตติยภูมิ ราชกิจจานุเบกษา เล่ม 122 ตอนที่ 94 ง วันที่ 3 พฤศจิกายน 2548</p></div>
 </div>
 </div>
 </main>
@@ -362,37 +352,9 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
       // Warstler (1970): [ประเภท, ชื่อ, ชม./คน]
       const WARSTLER = [[5, 'หนักมาก', 12], [4, 'หนัก', 7.5], [3, 'หนักปานกลาง', 5.5], [2, 'เจ็บป่วยเล็กน้อย', 3.5], [1, 'พักฟื้น', 1.5]];
 
-      // สภาการพยาบาล ราชกิจจานุเบกษา เล่ม 122 ตอนที่ 94 ง (3 พ.ย. 2548)
-      // รหัส: [ชื่อ, [ชม., RN, ผู้ป่วย] ทุติยภูมิ, ตติยภูมิ]
-      const WARDS = {
-        med: ['อายุรกรรม', [6, 1, 4], [6, 1, 4]],
-        sur: ['ศัลยกรรม/ศัลยกรรมกระดูก', [4.8, 1, 5], [4.8, 1, 5]],
-        tra: ['ศัลยกรรมอุบัติเหตุ/ศัลยกรรมประสาท', [4.8, 1, 5], [6, 1, 4]],
-        ped: ['กุมารเวชกรรม', [4, 1, 6], [6, 1, 4]],
-        ob: ['สูติกรรม', [4, 1, 6], [4, 1, 6]],
-        gyn: ['นรีเวชกรรม', [4, 1, 6], [4, 1, 6]],
-        psy: ['จิตเวช', [6, 1, 4], [6, 1, 4]],
-        pri: ['หอผู้ป่วยพิเศษ', [6, 1, 4], [6, 1, 4]],
-        icu: ['หอผู้ป่วยหนัก (ผู้ใหญ่)', [12, 1, 2], [12, 1, 2]],
-        ccu: ['หอผู้ป่วยหนักโรคหัวใจ (ผู้ใหญ่)', null, [16, 1, 1.5]],
-        picu: ['หอผู้ป่วยหนัก (เด็ก)', [12, 1, 2], [16, 1, 1.5]],
-        sp: ['หน่วยบำบัดเฉพาะ (ไตเทียม รังสีรักษา เคมีบำบัด)', [3, 1, 2], [3, 1, 2]],
-        opd: ['ผู้ป่วยนอก', [null, 1, 100], [null, 1, 100]],
-        er: ['อุบัติเหตุ-ฉุกเฉิน', [null, 1, 10], [null, 1, 10]],
-        or: ['ห้องผ่าตัด', [null, 2, 1], [null, 2, 1]],
-        an: ['พยาบาลวิสัญญี', [null, 2, 1], [null, 2, 1]],
-        lr: ['ห้องคลอด', [null, 2, 1], [null, 2, 1]]
-      };
-      const LEVELS = { s: 'ทุติยภูมิ', t: 'ตติยภูมิ' };
       const SHIFTS = [['m', 'เช้า', '08.00–16.00', 'pctMorning'], ['a', 'บ่าย', '16.00–24.00', 'pctAfternoon'], ['n', 'ดึก', '00.00–08.00', 'pctNight']];
       // อิชยา สุวรรณกุล (2567)
       const SHIFT_PRESETS = { ipd: [40, 30, 30], er: [45, 30, 25], lr: [50, 25, 25], or: [70, 20, 10] };
-
-      function wardOf(type) { // 't_med' -> ข้อมูลเกณฑ์ หรือ null
-        const [lv, kind] = String(type || '').split('_'), w = WARDS[kind];
-        const c = w && (lv === 's' ? w[1] : lv === 't' ? w[2] : null);
-        return c ? { lv, kind, name: w[0], level: LEVELS[lv], hours: c[0], ratio: `${c[1]}:${c[2]}`, unit: kind === 'sp' ? 'ชม./ราย' : 'ชม./วันนอน' } : null;
-      }
 
       // ---------- สร้างส่วนที่ซ้ำกันของหน้า ----------
       function stepper(id, name) {
@@ -417,28 +379,19 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
           const q = el('input', { id: pct, type: 'number', min: 0, max: 100, step: 'any', inputMode: 'decimal' });
           $('shBoxes').append(el('div', {}, el('label', { textContent: 'เวร' + name, htmlFor: pct }), el('div', { className: 'pc' }, q, '%'), el('div', { className: 'n' }, el('span', { id: 'all_' + k }), ' ', el('small', { textContent: 'คน' })), el('div', { className: 'tm', textContent: time })));
         });
-        // เฉพาะหน่วยงานที่เกณฑ์กำหนดเป็นชั่วโมง
-        $('wardType').append(new Option('เลือกประเภทหอผู้ป่วย', ''), ...['t', 's'].map(lv => {
-          const g = el('optgroup', { label: 'ระดับ' + LEVELS[lv] });
-          Object.keys(WARDS).map(k => [k, wardOf(lv + '_' + k)]).filter(([, w]) => w?.hours).forEach(([k, w]) => g.append(new Option(`${w.name} - ${w.hours} ${w.unit}`, lv + '_' + k)));
-          return g;
-        }));
-        const cell = c => c ? `${c[0] ?? '-'} (${c[1]}:${c[2]})` : 'ไม่กำหนด';
-        Object.entries(WARDS).forEach(([k, w]) => $('tnmcBody').append(el('tr', {}, th(w[0] + (k === 'sp' ? ' ชม./ราย' : '')), td(cell(w[1])), td(cell(w[2])))));
       }
 
       // ---------- ข้อมูลในหน้า ----------
       const FIELDS = ['hospital', 'unitName', 'adc', 'nhppd', 'constant', 'benefit', 'workHours', 'staffPercentage', 'currentStaff'];
-      const blank = () => ({ adc: '', constant: '1.4', benefit: '1.14', workHours: '7', staffPercentage: '0.7', method: 'class', wardType: '', shiftPreset: 'ipd', shiftPlan: { morning: 40, afternoon: 30, night: 30 } });
-      let currentKey = '', legacyCode = '', dirty = false, myChart = null;
+      const blank = () => ({ adc: '', constant: '1.4', benefit: '1.14', workHours: '7', staffPercentage: '0.7', method: 'class', shiftPreset: 'ipd', shiftPlan: { morning: 40, afternoon: 30, night: 30 } });
+      let currentKey = '', legacyCode = '', method = 'class', dirty = false, myChart = null;
 
       function collect() {
         const d = {};
         FIELDS.forEach(k => { d[k] = $(k).value.trim(); });
         d.code = legacyCode; // รหัสจากข้อมูลเวอร์ชันก่อน ใช้บันทึกทับรายการเดิม
         d.unitCode = d.code || [d.hospital, d.unitName].filter(Boolean).join(' '); // รหัสที่ใช้จัดเก็บ
-        d.method = $('method').value;
-        d.wardType = $('wardType').value;
+        d.method = method;
         d.nhppdTable = {};
         d.daily = { pct: $('d_pct').value };
         WARSTLER.forEach(([i, , h]) => {
@@ -454,23 +407,20 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
         const d = { ...blank(), ...src };
         // ข้อมูลเวอร์ชันก่อน 6 ไม่มี method และอาจบันทึกจากโหมดรายวัน
         if (!src.method && src.unitCode) {
-          const w = wardOf(d.wardType), t = d.nhppdTable || {};
+          const t = d.nhppdTable || {};
           const sum = WARSTLER.reduce((s, [i]) => s + num(t['pt_' + i]), 0);
           const sumH = WARSTLER.reduce((s, [i, , h]) => s + num(t['pt_' + i]) * h, 0);
           const fromTable = sum > 0 && num(d.adc) > 0 && Math.abs(sumH / num(d.adc) - num(d.nhppd)) < 0.006;
-          d.method = w && w.hours === num(d.nhppd) ? 'tnmc' : fromTable || !num(d.nhppd) ? 'class' : 'manual';
+          d.method = fromTable || !num(d.nhppd) ? 'class' : 'manual';
           const daily = d.mode === 'daily' || (num(d.constant) === 1 && num(d.benefit) === 1);
           if (daily) d.currentStaff = ''; // เดิมคือคนขึ้นเวรวันนั้น ไม่ใช่คนทั้งหน่วยงาน
           if (num(d.constant) === 1 && num(d.benefit) === 1) { d.constant = '1.4'; d.benefit = '1.14'; }
         }
-        // ค่า NHPPD ที่เคยกรอกเอง แสดงตัวเลือกนี้เฉพาะข้อมูลเดิม
-        $('method').querySelector('[value=manual]')?.remove();
-        if (d.method === 'manual') $('method').append(new Option('กรอกเอง (ข้อมูลเดิม)', 'manual'));
+        // manual = ข้อมูลเดิมที่ NHPPD ไม่ได้มาจากการจำแนกผู้ป่วย (กรอกเอง หรือใช้เกณฑ์สำเร็จ) เก็บค่าเดิมไว้
+        method = d.method === 'class' ? 'class' : 'manual';
         FIELDS.forEach(k => { $(k).value = d[k] ?? ''; });
         if (!$('staffPercentage').value) $('staffPercentage').value = '0.7';
         legacyCode = d.code ?? (src.unitCode || '');
-        $('wardType').value = wardOf(d.wardType)?.hours ? d.wardType : '';
-        $('method').value = d.method;
         WARSTLER.forEach(([i]) => { $('pt_' + i).value = d.nhppdTable?.['pt_' + i] || 0; $('d_pt_' + i).value = d.daily?.['pt_' + i] || 0; });
         $('d_pct').value = d.daily?.pct || '1';
         $('pctMorning').value = d.shiftPlan?.morning ?? 40; $('pctAfternoon').value = d.shiftPlan?.afternoon ?? 30; $('pctNight').value = d.shiftPlan?.night ?? 30;
@@ -492,10 +442,10 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
         return WARSTLER.reduce((s, [i, , h]) => ({ pts: s.pts + num(t?.['pt_' + i]), hours: s.hours + num(t?.['pt_' + i]) * h }), { pts: 0, hours: 0 });
       }
       function compute(d) {
-        const r = { ward: wardOf(d.wardType), adc: num(d.adc), c: num(d.constant), b: num(d.benefit), w: num(d.workHours), pct: num(d.staffPercentage) };
+        const r = { adc: num(d.adc), c: num(d.constant), b: num(d.benefit), w: num(d.workHours), pct: num(d.staffPercentage) };
         r.table = tableTotals(d.nhppdTable);
-        r.nh = d.method === 'tnmc' ? (r.ward?.hours ?? null) : d.method === 'manual' ? num(d.nhppd) : r.adc > 0 ? Number(f2(r.table.hours / r.adc)) : 0;
-        r.ok = r.nh !== null && r.w > 0 && r.c > 0 && r.b > 0;
+        r.nh = d.method === 'manual' ? num(d.nhppd) : r.adc > 0 ? Number(f2(r.table.hours / r.adc)) : 0;
+        r.ok = r.w > 0 && r.c > 0 && r.b > 0;
         if (r.ok) {
           r.load = r.adc * r.nh;
           r.fte = r.load * r.c * r.b / r.w;       // ขั้นที่ 4
@@ -513,33 +463,29 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
       }
       const gapText = r => r.gap === undefined ? null : r.gap < -0.1 ? `ขาด ${f2(-r.gap)} คน` : r.gap > 0.1 ? `เกิน ${f2(r.gap)} คน` : 'พอดีตามที่คำนวณ';
       const prodText = p => p > 110 ? 'คนน้อยเกินไป (>110%)' : p >= 90 ? 'คนเหมาะสมกับงาน (90–110%)' : 'คนเกินงาน (<90%)';
-      const METHOD_NAME = { class: 'จำแนกประเภทผู้ป่วย (Warstler, 1970)', tnmc: 'เกณฑ์ขั้นต่ำสภาการพยาบาล (2548)', manual: 'กรอกเอง (ข้อมูลเดิม)' };
 
       // ---------- แสดงผล ----------
       const shiftBox = (name, time, value) => el('div', {}, el('div', { className: 'nm', textContent: 'เวร' + name }), el('div', { className: 'n' }, String(value), ' ', el('small', { textContent: 'คน' })), el('div', { className: 'tm', textContent: time }));
       const show = (id, text) => { $(id).hidden = !text; $(id).textContent = text || ''; };
 
       function render() {
-        const d = collect(), r = compute(d), w = r.ward, dash = '–';
+        const d = collect(), r = compute(d), dash = '–';
         // ขั้นที่ 2
         $('boxClass').hidden = d.method !== 'class';
-        $('boxTnmc').hidden = d.method !== 'tnmc';
+        $('boxOld').hidden = d.method !== 'manual';
+        $('oldNote').textContent = `ข้อมูลเดิมนี้ใช้ NHPPD ${f2(r.nh)} ชม. ซึ่งไม่ได้มาจากการจำแนกประเภทผู้ป่วย`;
         WARSTLER.forEach(([i, , h]) => { $('sum_' + i).textContent = (num(d.nhppdTable['pt_' + i]) * h).toFixed(1); });
         $('sumPt').textContent = +r.table.pts.toFixed(2); $('sumHr').textContent = r.table.hours.toFixed(1);
         show('adcWarning', d.method === 'class' && r.table.pts > 0 && Math.abs(r.table.pts - r.adc) > 0.05 ? `จำแนกไว้ ${+r.table.pts.toFixed(2)} คน แต่ ADC คือ ${r.adc} คน ตรวจจำนวนให้ตรงกันก่อนใช้ผล` : '');
-        $('tnmcHours').textContent = w?.hours ? `${w.hours} ${w.unit}` : '';
-        $('tnmcNote').textContent = !w ? 'เลือกประเภทหอผู้ป่วยเพื่อใช้ชั่วโมงการพยาบาลขั้นต่ำ'
-          : w.kind === 'sp' ? 'กรอก ADC เป็นจำนวนราย/วัน ถ้าเปิดเฉพาะวันทำการ ให้ปรับค่าคงที่เป็น 1' : `เกณฑ์ขั้นต่ำระดับ${w.level} RN : ผู้ป่วย = ${w.ratio}`;
         // ขั้นที่ 3
-        $('nhppd').readOnly = d.method !== 'manual';
-        if (d.method !== 'manual') $('nhppd').value = r.nh === null ? '' : f2(r.nh);
-        $('nhSrc').textContent = d.method === 'tnmc' ? 'เกณฑ์สภาการพยาบาล' : d.method === 'manual' ? 'กรอกเอง' : 'จากขั้นที่ 2';
+        $('nhppd').value = f2(r.nh);
+        $('nhSrc').textContent = d.method === 'manual' ? 'ค่าจากข้อมูลเดิม' : 'จากขั้นที่ 2';
         show('paramWarning', r.w > 0 && r.c > 0 && r.b > 0 ? '' : 'ค่าคงที่ Benefit FTE และชั่วโมงทำงาน ต้องมากกว่า 0');
         // ผล
         const put = (id, v, unit = '') => { $(id).textContent = r.ok ? v + unit : dash; };
         put('rHead', r.ok && f2(r.head)); put('mHead', r.ok && f2(r.head)); put('rLoad', r.ok && f2(r.load), ' ชม.');
         put('rFte', r.ok && f2(r.fte), ' FTE'); put('rFull', r.ok && f2(r.full), ' คน');
-        $('rVia0').textContent = r.nh === null ? '' : `${r.adc} คน × ${f2(r.nh)} ชม.`;
+        $('rVia0').textContent = `${r.adc} คน × ${f2(r.nh)} ชม.`;
         $('rVia1').textContent = `× ${r.c} × ${r.b} ÷ ${r.w}`;
         $('mL').textContent = `ต้องมีทั้งหน่วยงาน ที่ ${Math.round(r.pct * 100)}%`;
         const gt = r.ok && r.adc > 0 ? gapText(r) : null;
@@ -568,6 +514,8 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
         $('dShifts').replaceChildren(...SHIFTS.map(([, name, time], i) => shiftBox(name, time, need === null ? '–' : Math.round(need * r.pcts[i] / 100))));
         $('dNote').textContent = `แบ่งเวร ${r.pcts.join(' / ')} (ปรับได้ในส่วนที่ 3 ของแผนรายปี)`;
       }
+
+      function useClassify() { method = 'class'; changed(); }
 
       function copyToDaily() {
         WARSTLER.forEach(([i]) => { $('d_pt_' + i).value = $('pt_' + i).value; });
@@ -726,7 +674,8 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
         buildPage();
         const restore = () => {
           const draft = parseOr(localStorage.getItem(DRAFT), null);
-          apply(draft?.d ? { method: 'class', ...draft.d } : {});
+          if (draft?.d && draft.d.method !== 'manual') draft.d.method = 'class';
+          apply(draft?.d || {});
           currentKey = draft?.key || ''; dirty = !!draft?.d;
           render(); setState(); drawTrend();
         };
@@ -750,7 +699,7 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
       }
 
       // ---------- ตั้งค่า / ติดตั้งแอป ----------
-      const APP_VERSION = '10 (28 ธ.ค. 2569)'; // แก้พร้อมกับ CACHE_NAME ใน sw.js
+      const APP_VERSION = '11 (28 ธ.ค. 2569)'; // แก้พร้อมกับ CACHE_NAME ใน sw.js
       let deferredPrompt = null;
       let justInstalled = false;
 
