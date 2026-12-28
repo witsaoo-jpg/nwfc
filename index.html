@@ -116,7 +116,10 @@ table.t{border-collapse:collapse;width:100%}
 .dres .shifts{color:var(--ink);margin-top:20px}
 .dres .shifts>div:nth-child(1){background:#fff}
 .dbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 32px}
-.dpick{display:flex;flex-wrap:wrap;gap:12px 16px;margin-top:18px}.dpick label,.dhint{color:#C5DADD}.dpick>div:first-child{width:260px;max-width:100%}.dpick>div+div{width:170px}.dpick input{background:var(--deep);border-color:#86B0B8;color:#fff;text-align:center;font-weight:600}.dsum{margin-left:auto;align-self:flex-end}.dhint{font-size:15px;margin-top:8px}
+.dpick{display:flex;flex-wrap:wrap;gap:12px 16px;margin-top:18px}.dpick>div:first-child{width:180px}.dpick{margin:0 0 16px}.dpick>div+div{width:260px;max-width:100%}.dpick input{background:var(--deep);border-color:#86B0B8;color:#fff;text-align:center;font-weight:600}.dsum{margin-left:auto;align-self:flex-end}
+.sthead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 20px}.sthead h3,.dres h3{margin:0;font-size:20px;font-weight:600;line-height:1.45}.stv{font-size:30px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;color:var(--num)}.stv small{font-size:17px;font-weight:400;color:var(--mute)}.sthint{margin:0 0 14px}.eq{margin-top:14px;padding:10px 14px;border-radius:6px;background:var(--hov);font-size:17px;font-variant-numeric:tabular-nums}.sthint+.eq{margin-top:0}
+.dset{display:flex;gap:12px}.dset>div{width:140px;min-width:0}.dbar>div{max-width:100%}.dset label{color:var(--mute)}.dset input{text-align:center;font-weight:600}
+.g-5>div{display:flex;flex-direction:column}.g-5 .qty{margin-top:auto;padding-top:6px}
 details summary{cursor:pointer;min-height:46px;display:flex;align-items:center;justify-content:space-between;list-style:none;font-size:19px;font-weight:600;padding:8px 26px}
 details summary::-webkit-details-marker{display:none}details summary::after{content:'เปิดดู';font-size:16px;color:var(--main)}details[open] summary::after{content:'ปิด'}
 dl.f{display:grid;gap:14px}dl.f dt{font-weight:600}dl.f dd.src{font-size:16px;color:var(--mute)}
@@ -143,7 +146,7 @@ nav{order:3;width:100%;border-top:1px solid var(--line2)}nav a{flex:1;justify-co
 .sec{padding:18px 16px}.phead h2{font-size:21px}
 .g-unit{grid-template-columns:minmax(0,1fr)}.shifts .pc input{width:58px;padding:0}
 .g-4{grid-template-columns:repeat(2,minmax(0,1fr))}.g-5{grid-template-columns:minmax(0,1fr)}
-.g-5>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}.g-5 label{margin:0}.g-5 .hint{margin:0;grid-row:2}.g-5 .qty{grid-row:1/3;grid-column:2}
+.g-5 .qty{margin:0;padding:0}.g-5>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}.g-5 label{margin:0}.g-5 .hint{margin:0;grid-row:2}.g-5 .qty{grid-row:1/3;grid-column:2}
 .qty button{display:block}.qty input{width:54px;padding:0}
 #clsTable th:nth-child(4),#clsTable td:nth-child(4),#clsTable th:nth-child(2):not([scope=row]),#clsTable td:nth-child(2){display:none}
 .mh{display:block}
@@ -180,7 +183,7 @@ input[readonly]{background:transparent}
 .res,.dres{background:var(--panel);border:1px solid var(--pline);box-shadow:var(--pglow);color:var(--ink);overflow:hidden}
 .res .chain{border-color:var(--line);margin-top:0}
 .row,.row b{color:var(--ink)}
-.via,.dhint,.dpick label,.dbar label,#dVia,#dNote{color:var(--mute)!important}
+.via{color:var(--mute)}
 .res select,.dres select,.dpick input{background:var(--field);border-color:var(--edge);color:var(--ink)}
 .ans{color:var(--num)}.ans span{text-shadow:0 0 26px var(--halo),0 0 60px var(--halo)}.res .ans small,.dres .ans small{color:var(--mute)}
 .res .ans{font-size:clamp(76px,7.6vw,104px);line-height:1.1}
@@ -340,15 +343,40 @@ body.annual .mbar{background:var(--glass);color:var(--ink);border-color:var(--pl
 <div id="page-daily" hidden>
 <section class="part">
 <div class="phead"><div><h2>วันนี้ต้องมีคนขึ้นเวรกี่คน</h2><p style="color:var(--mute)" id="dWho"></p></div><button type="button" class="btn link" onclick="copyToDaily()">ใช้จำนวนผู้ป่วยจากแผนรายปี</button></div>
-<div class="sheet sec"><h3>ผู้ป่วยวันนี้ <span id="dPt"></span> คน</h3><div class="grid g-5" id="dBody"></div></div>
+<div class="sheet">
+<div class="sec">
+<div class="sthead"><h3>ขั้นที่ 1 ชั่วโมงการพยาบาลวันนี้</h3><div class="stv"><span id="dHours"></span> <small>ชม.</small></div></div>
+<p class="hint sthint">กรอกจำนวนผู้ป่วยแต่ละประเภท คูณชั่วโมงตามเกณฑ์ Warstler (1970) แล้วรวมกัน</p>
+<div class="grid g-5" id="dBody"></div>
+<p class="eq" id="dEq1"></p>
+</div>
+<div class="sec">
+<div class="sthead"><h3>ขั้นที่ 2 NHPPD ของวันนี้</h3><div class="stv"><span id="dNh"></span> <small>ชม./คน</small></div></div>
+<p class="hint sthint">ชั่วโมงการพยาบาลเฉลี่ยต่อผู้ป่วย 1 คน</p>
+<p class="eq" id="dEq2"></p>
+</div>
+</div>
 <div class="dres">
-<div class="dbar"><div><div style="color:#C5DADD" id="dVia"></div><div class="ans"><span id="dNeed"></span> <small>คน ใน 24 ชั่วโมง</small></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:16px"><div><label for="d_pct" style="color:#C5DADD">สัดส่วนคนที่จัดได้</label><select id="d_pct" style="width:130px"><option value="1">100%</option><option value="0.95">95%</option><option value="0.9">90%</option><option value="0.85">85%</option><option value="0.8">80%</option><option value="0.75">75%</option><option value="0.7">70%</option><option value="0.6">60%</option></select></div></div></div>
-<div class="dpick"><div><label for="d_base">แบ่งเวรจาก</label><select id="d_base"><option value="calc">จำนวนคนจากการคำนวณ</option><option value="actual">จำนวนคนที่มีอยู่จริง</option></select></div><div id="dStaffBox" hidden><label for="d_staff">คนที่ขึ้นเวรได้วันนี้</label><input id="d_staff" type="number" inputmode="numeric" min="0" step="1"></div><p class="dsum">รวม <b id="dPctSum"></b>%</p></div>
-<p class="dhint" id="dStaffHint" hidden></p>
+<div class="dbar"><div><h3>ขั้นที่ 3 จำนวนคนที่ต้องขึ้นเวรวันนี้</h3><div class="ans"><span id="dNeed"></span> <small>คน ใน 24 ชั่วโมง</small></div></div>
+<div class="dset"><div><label for="d_hours">ชม.ทำงาน/คน</label><input id="d_hours" type="number" inputmode="decimal" min="0" step="any"></div><div><label for="d_pct">สัดส่วนคนที่จัดได้</label><select id="d_pct"><option value="1">100%</option><option value="0.95">95%</option><option value="0.9">90%</option><option value="0.85">85%</option><option value="0.8">80%</option><option value="0.75">75%</option><option value="0.7">70%</option><option value="0.6">60%</option></select></div></div></div>
+<p class="eq" id="dEq3"></p>
+</div>
+<div class="sheet" style="margin-top:24px">
+<div class="sec">
+<h3>ขั้นที่ 4 แบ่งเวร เช้า บ่าย ดึก</h3>
+<div class="dpick"><div><label for="d_staff">คนที่ขึ้นเวรจริงวันนี้</label><input id="d_staff" type="number" inputmode="numeric" min="0" step="1" placeholder="กรอกรวม 3 เวร"></div><div><label for="d_base">แบ่งเวรจาก</label><select id="d_base"><option value="calc">จำนวนคนจากการคำนวณ</option><option value="actual">จำนวนคนที่มีอยู่จริง</option></select></div><p class="dsum">รวม <b id="dPctSum"></b>%</p></div>
 <div class="shifts" id="dShifts"></div>
 <p class="note" id="dPctWarning" role="status" style="margin-top:12px" hidden></p>
-<p style="margin-top:14px;font-size:15px;color:#C5DADD" id="dNote"></p>
+<p class="note" id="dStaffWarning" role="status" style="margin-top:12px" hidden>กรอกจำนวนคนที่ขึ้นเวรจริงวันนี้ก่อน</p>
+<p class="eq" id="dEq4"></p>
+<p class="hint">สัดส่วนแนะนำ (%): IPD 40/30/30, ER 45/30/25, LR 50/25/25, OR/AN 70/20/10</p>
+</div>
+<div class="sec">
+<h3>ขั้นที่ 5 เทียบกับคนที่ขึ้นเวรจริง</h3>
+<div class="cmp"><div class="box" id="dGapBox" role="status"><div class="s" id="dGapL"></div><div class="v" id="dGapV"></div><div class="s" id="dGapS"></div></div>
+<div class="box" id="dProdBox" role="status"><div class="s">Productivity วันนี้</div><div class="v" id="dProdV"></div><div class="s" id="dProdS"></div></div></div>
+<p class="eq" id="dEq5"></p>
+</div>
 </div>
 </section>
 </div>
@@ -362,6 +390,7 @@ body.annual .mbar{background:var(--glass);color:var(--ink);border-color:var(--pl
 <div><dt>NHPPD</dt><dd>ชั่วโมงความต้องการการพยาบาลของผู้ป่วยทุกคนรวมกัน ÷ ADC</dd></div>
 <div><dt>ขั้นที่ 4 FTE</dt><dd>ADC × NHPPD × 1.4 × Benefit FTE ÷ ชม.ทำงานต่อวัน</dd><dd class="src">Brown (1999)</dd></div>
 <div><dt>ขั้นที่ 5 จำนวนคนทั้งหน่วยงาน</dt><dd>FTE × 2,368 ÷ 2,080 × สัดส่วนคนที่จัดได้</dd></div>
+<div><dt>จัดเวรรายวัน</dt><dd>จำนวนผู้ป่วยวันนี้ × NHPPD ของวันนี้ ÷ ชม.ทำงานต่อคน × สัดส่วนคนที่จัดได้</dd><dd>ไม่คูณ 1.4 และ Benefit FTE เพราะนับเฉพาะคนที่มาขึ้นเวรวันนั้น</dd></div>
 <div><dt>ค่าคงที่ 1.4</dt><dd>7 วันที่ผู้ป่วยต้องการ ÷ 5 วันที่ทำงาน</dd></div>
 <div><dt>Benefit FTE 1.14</dt><dd>(2,080 + 288) ÷ 2,080 โดย 288 ชม. คือวันลาตามสิทธิ์ 36 วัน × 8 ชม. ปรับได้ตามสิทธิ์วันลาของแต่ละโรงพยาบาล เช่น โรงพยาบาลเอกชน</dd></div>
 <div><dt>ชั่วโมงใน 1 ปี</dt><dd>2,080 = 8 ชม. × 5 วัน × 52 สัปดาห์ และ 2,368 = 2,080 + 288</dd></div>
@@ -428,7 +457,7 @@ body.annual .mbar{background:var(--glass);color:var(--ink);border-color:var(--pl
           head.append(el('span', { className: 'mh', textContent: `${h} ชม./คน` }));
           $('clsBody').append(el('tr', {}, head, td(h.toFixed(1)), td(stepper('pt_' + i, name)), el('td', { id: 'sum_' + i })));
           const lab = el('label', { textContent: `${i} ${name}`, htmlFor: 'd_pt_' + i });
-          $('dBody').append(el('div', {}, lab, el('div', { className: 'hint', textContent: `${h} ชม./คน` }), stepper('d_pt_' + i, name)));
+          $('dBody').append(el('div', {}, lab, el('div', { className: 'hint', id: 'd_h_' + i }), stepper('d_pt_' + i, name)));
           $('warBody').append(el('tr', {}, th(`${i} ${name}`), td(h.toFixed(1))));
         });
         const box = (into, pctId, countId, name, time) => {
@@ -441,7 +470,7 @@ body.annual .mbar{background:var(--glass);color:var(--ink);border-color:var(--pl
       // ---------- ข้อมูลในหน้า ----------
       const FIELDS = ['hospital', 'unitName', 'adc', 'nhppd', 'constant', 'benefit', 'workHours', 'staffPercentage', 'currentStaff'];
       const blank = () => ({ adc: '', constant: '1.4', benefit: '1.14', workHours: '7', staffPercentage: '0.7', method: 'class', shiftBase: 'calc', shiftPlan: { morning: 40, afternoon: 30, night: 30 } });
-      let currentKey = '', legacyCode = '', method = 'class', staffEdited = false, planEdited = false, dirty = false, myChart = null;
+      let currentKey = '', legacyCode = '', method = 'class', dirty = false, myChart = null;
 
       function collect() {
         const d = {};
@@ -450,7 +479,8 @@ body.annual .mbar{background:var(--glass);color:var(--ink);border-color:var(--pl
         d.unitCode = d.code || [d.hospital, d.unitName].filter(Boolean).join(' '); // รหัสที่ใช้จัดเก็บ
         d.method = method;
         d.nhppdTable = {};
-        d.daily = { pct: $('d_pct').value, base: $('d_base').value, staff: staffEdited ? $('d_staff').value : '', plan: planEdited ? SHIFTS.map(s => $(dPct(s[3])).value) : null };
+        // รายวันแยกจากรายปี เก็บค่าของตัวเองทั้งหมด
+        d.daily = { pct: $('d_pct').value, base: $('d_base').value, staff: $('d_staff').value, hours: $('d_hours').value, plan: SHIFTS.map(s => $(dPct(s[3])).value) };
         WARSTLER.forEach(([i, , h]) => {
           d.nhppdTable['pt_' + i] = $('pt_' + i).value; d.nhppdTable['hr_' + i] = String(h);
           d.daily['pt_' + i] = $('d_pt_' + i).value;
@@ -482,9 +512,10 @@ body.annual .mbar{background:var(--glass);color:var(--ink);border-color:var(--pl
         $('d_pct').value = d.daily?.pct || '1';
         $('shiftBase').value = d.shiftBase === 'actual' ? 'actual' : 'calc';
         $('d_base').value = d.daily?.base === 'actual' ? 'actual' : 'calc';
-        staffEdited = !!d.daily?.staff; $('d_staff').value = d.daily?.staff || '';
-        planEdited = Array.isArray(d.daily?.plan) && d.daily.plan.length === 3;
-        if (planEdited) SHIFTS.forEach((s, i) => { $(dPct(s[3])).value = d.daily.plan[i]; });
+        $('d_staff').value = d.daily?.staff || '';
+        $('d_hours').value = d.daily?.hours ?? '7';
+        const plan = Array.isArray(d.daily?.plan) && d.daily.plan.length === 3 ? d.daily.plan : [40, 30, 30];
+        SHIFTS.forEach((s, i) => { $(dPct(s[3])).value = plan[i]; });
         $('pctMorning').value = d.shiftPlan?.morning ?? 40; $('pctAfternoon').value = d.shiftPlan?.afternoon ?? 30; $('pctNight').value = d.shiftPlan?.night ?? 30;
       }
 
@@ -574,31 +605,46 @@ body.annual .mbar{background:var(--glass);color:var(--ink);border-color:var(--pl
         $('baseWarning').hidden = !(r.actual && r.base === null);
         $('shSrc').textContent = r.base === null ? '' : `แบ่งจาก${r.actual ? 'คนที่มีอยู่จริง' : 'ผลการคำนวณ'} ${r.actual ? r.base : f2(r.base)} คน เป็นคนทั้งหน่วยงาน ยังไม่หักคนที่หยุดหรือลา`;
         show('pctWarning', pctText(r.pctSum));
-        renderDaily(d, r);
+        renderDaily(d);
         return d;
       }
 
-      function renderDaily(d, r) {
-        const t = tableTotals(d.daily), pct = num(d.daily.pct) || 1, need = r.w > 0 ? t.hours / r.w * pct : null;
+      // รายวัน: ไม่ใช้ค่าใดจากรายปี และไม่คูณ 1.4 / Benefit เพราะนับเฉพาะคนที่มาขึ้นเวร
+      const n2 = x => String(+x.toFixed(2)); // ทศนิยมไม่เกิน 2 ตำแหน่ง ไม่ปัดเป็นจำนวนเต็ม
+      function computeDaily(x) {
+        const t = tableTotals(x), r = { pts: t.pts, hours: t.hours, w: num(x.hours), pct: num(x.pct) || 1, staff: num(x.staff), actual: x.base === 'actual' };
+        r.nh = r.pts > 0 ? r.hours / r.pts : null;                            // ขั้นที่ 2
+        r.need = r.w > 0 && r.pts > 0 ? r.hours / r.w * r.pct : null;          // ขั้นที่ 3 = ผู้ป่วย × NHPPD ÷ ชม.ทำงาน × สัดส่วน
+        r.pcts = x.plan.map(num); r.pctSum = r.pcts.reduce((a, p) => a + p, 0);
+        // ขั้นที่ 4: ผลการคำนวณแสดงทศนิยมตามจริง ส่วนคนจริงเป็นคนเต็ม ทั้งสองแบบรวมแล้วไม่เกินตัวตั้ง
+        r.base = r.actual ? (r.staff || null) : r.need;
+        r.split = r.base === null || !r.pctSum ? null : r.actual ? splitShifts(r.base, r.pcts, true) : r.pcts.map(p => r.base * p / r.pctSum);
+        if (r.staff && r.need !== null) { r.gap = r.staff - r.need; r.prod = Math.round(r.hours / (r.staff * r.w) * 100); } // ขั้นที่ 5
+        return r;
+      }
+      function renderDaily(d) {
+        const x = d.daily, r = computeDaily(x), dash = '–', pc = Math.round(r.pct * 100) + '%';
         $('dWho').textContent = [d.hospital, d.unitName, new Date().toLocaleDateString('th-TH', { dateStyle: 'full' })].filter(Boolean).join(' ');
-        $('dPt').textContent = +t.pts.toFixed(2);
-        $('dVia').textContent = `${t.hours.toFixed(1)} ชม. ÷ ${r.w} ชม. ต่อคน × ${Math.round(pct * 100)}%`;
-        $('dNeed').textContent = need === null ? '–' : f2(need);
-        // คนที่มีอยู่จริงในแผนรายปีคือคนทั้งหน่วยงาน จึงหักวันหยุดและวันลาก่อนใช้เป็นคนขึ้นเวรของวัน
-        const actual = d.daily.base === 'actual', est = r.duty > 0 && isFinite(r.duty) ? Math.round(r.duty) : 0;
-        if (!staffEdited && document.activeElement !== $('d_staff')) $('d_staff').value = est || '';
-        const staff = num($('d_staff').value), base = actual ? (staff || null) : need;
-        $('dStaffBox').hidden = $('dStaffHint').hidden = !actual;
-        $('dStaffHint').textContent = est ? `คนทั้งหน่วยงาน ${num(d.currentStaff)} คน หักวันหยุดและวันลาแล้ว ขึ้นเวรได้ประมาณ ${est} คนต่อวัน แก้เป็นจำนวนจริงของวันนี้ได้` : 'กรอกจำนวนพยาบาลที่ขึ้นเวรวันนี้รวม 3 เวร';
-        // รายวันใช้ % ของแผนรายปีจนกว่าหัวหน้าตึกจะปรับเอง
-        if (!planEdited) SHIFTS.forEach(s => { $(dPct(s[3])).value = $(s[3]).value; });
-        const pcts = SHIFTS.map(s => num($(dPct(s[3])).value)), pctSum = pcts.reduce((a, x) => a + x, 0);
-        const sh = base === null ? null : splitShifts(base, pcts, actual);
-        SHIFTS.forEach(([k], i) => { $('day_' + k).textContent = sh ? sh[i] : '–'; });
-        $('dPctSum').textContent = +pctSum.toFixed(2);
-        show('dPctWarning', pctText(pctSum));
-        const diff = staff - need;
-        $('dNote').textContent = actual && staff && need !== null ? `จัดเวรรวม ${sh.reduce((a, x) => a + x, 0)} คน จากที่มี ${staff} คน ต้องการ ${f2(need)} คน ${diff < -0.1 ? 'ขาด ' + f2(-diff) + ' คน' : diff > 0.1 ? 'เกิน ' + f2(diff) + ' คน' : 'พอดี'}` : 'ปรับ % ของวันนี้ได้ ไม่กระทบแผนรายปี';
+        const used = WARSTLER.map(([i, , h]) => [i, num(x['pt_' + i]), h]);
+        used.forEach(([i, n, h]) => { $('d_h_' + i).textContent = n ? `${n2(n)} คน × ${h} = ${n2(n * h)} ชม.` : `${h} ชม./คน`; });
+        $('dHours').textContent = n2(r.hours);
+        $('dEq1').textContent = r.pts ? `${used.filter(u => u[1]).map(u => `(${n2(u[1])} × ${u[2]})`).join(' + ')} = ${n2(r.hours)} ชม.` : 'ยังไม่มีผู้ป่วย กรอกจำนวนด้านบน';
+        $('dNh').textContent = r.nh === null ? dash : f2(r.nh);
+        $('dEq2').textContent = r.nh === null ? 'ชั่วโมงรวม ÷ จำนวนผู้ป่วยวันนี้' : `${n2(r.hours)} ชม. ÷ ผู้ป่วย ${n2(r.pts)} คน = ${f2(r.nh)} ชม./คน`;
+        $('dNeed').textContent = r.need === null ? dash : f2(r.need);
+        $('dEq3').textContent = r.w <= 0 ? 'ชั่วโมงทำงานต่อคนต้องมากกว่า 0' : r.need === null ? 'ผู้ป่วยวันนี้ × NHPPD ÷ ชม.ทำงานต่อคน × สัดส่วนคนที่จัดได้' : `(ผู้ป่วย ${n2(r.pts)} คน × NHPPD ${f2(r.nh)} = ${n2(r.hours)} ชม.) ÷ ${n2(r.w)} ชม. × ${pc} = ${f2(r.need)} คน`;
+        SHIFTS.forEach(([k], i) => { $('day_' + k).textContent = r.split ? n2(r.split[i]) : dash; });
+        $('dPctSum').textContent = n2(r.pctSum);
+        show('dPctWarning', pctText(r.pctSum));
+        $('dStaffWarning').hidden = !(r.actual && !r.staff);
+        $('dEq4').textContent = r.split ? `${r.actual ? 'คนที่ขึ้นเวรจริง' : 'จากการคำนวณ'} ${n2(r.base)} คน แบ่ง ${r.pcts.map(n2).join(' / ')} รวม ${n2(r.split.reduce((a, v) => a + v, 0))} คน` : '';
+        const on = r.gap !== undefined;
+        $('dGapL').textContent = `ผลต่างจากที่ต้องการ (${pc})`;
+        $('dGapV').textContent = on ? f2(r.gap) : dash; $('dGapS').textContent = on ? gapText(r) : 'กรอกคนที่ขึ้นเวรจริง';
+        $('dGapBox').className = 'box ' + (on ? r.gap < -0.1 ? 'bad' : 'good' : '');
+        $('dProdV').textContent = on ? r.prod + '%' : dash; $('dProdS').textContent = on ? prodText(r.prod) : 'กรอกคนที่ขึ้นเวรจริง';
+        $('dProdBox').className = 'box ' + (on ? r.prod > 110 ? 'bad' : r.prod >= 90 ? 'good' : 'over' : '');
+        $('dEq5').textContent = on ? `${n2(r.hours)} ชม. ÷ (${n2(r.staff)} คน × ${n2(r.w)} ชม.) × 100 = ${r.prod}%` : 'ชั่วโมงที่ผู้ป่วยต้องการ ÷ (คนที่ขึ้นเวรจริง × ชม.ทำงานต่อคน) × 100';
       }
 
       function useClassify() { method = 'class'; changed(); }
@@ -764,7 +810,6 @@ body.annual .mbar{background:var(--glass);color:var(--ink);border-color:var(--pl
         ['annual', 'daily', 'ref'].forEach(p => { $('page-' + p).hidden = p !== page; document.body.classList.toggle(p, p === page); });
         document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
         $('exportMenuBtn').hidden = page !== 'annual'; $('saveBtn').hidden = page === 'ref';
-        if (page === 'daily' && WARSTLER.every(([i]) => !num($('d_pt_' + i).value)) && WARSTLER.some(([i]) => num($('pt_' + i).value))) copyToDaily();
         toggleExport(false);
       }
 
@@ -780,12 +825,8 @@ body.annual .mbar{background:var(--glass);color:var(--ink);border-color:var(--pl
         restore();
         setTheme(document.documentElement.dataset.theme);
         $('form').addEventListener('input', e => {
-          const id = e.target.id;
-          if (id === 'd_staff') staffEdited = e.target.value !== '';
-          if (SHIFTS.some(s => dPct(s[3]) === id)) planEdited = true;
           changed();
         });
-        $('d_staff').addEventListener('blur', render);
         $('trend').addEventListener('toggle', drawTrend);
         window.addEventListener('load', drawTrend);
         window.addEventListener('hashchange', () => { showPage(); window.scrollTo(0, 0); });
@@ -799,7 +840,7 @@ body.annual .mbar{background:var(--glass);color:var(--ink);border-color:var(--pl
       }
 
       // ---------- ตั้งค่า / ติดตั้งแอป ----------
-      const APP_VERSION = '14 (28 ธ.ค. 2569)'; // แก้พร้อมกับ CACHE_NAME ใน sw.js
+      const APP_VERSION = '16 (28 ธ.ค. 2569)'; // แก้พร้อมกับ CACHE_NAME ใน sw.js
       let deferredPrompt = null;
       let justInstalled = false;
 
@@ -952,7 +993,7 @@ body.annual .mbar{background:var(--glass);color:var(--ink);border-color:var(--pl
         if (d.savedAt) data.savedAt = Number(d.savedAt) || 0;
         const nums = (o, keys) => Object.fromEntries(keys.map(k => [k, num(o?.[k])]));
         if (d.daily) data.daily = nums(d.daily, ['pt_1', 'pt_2', 'pt_3', 'pt_4', 'pt_5', 'pct']);
-        if (d.daily) { data.daily.base = d.daily.base === 'actual' ? 'actual' : 'calc'; data.daily.staff = num(d.daily.staff) || ''; data.daily.plan = Array.isArray(d.daily.plan) && d.daily.plan.length === 3 ? d.daily.plan.map(num) : null; }
+        if (d.daily) { data.daily.base = d.daily.base === 'actual' ? 'actual' : 'calc'; data.daily.staff = num(d.daily.staff) || ''; data.daily.hours = d.daily.hours === undefined ? '7' : text(d.daily.hours); data.daily.plan = Array.isArray(d.daily.plan) && d.daily.plan.length === 3 ? d.daily.plan.map(num) : null; }
         const history = (Array.isArray(u.history) ? u.history : []).slice(-12)
           .filter(h => h && Number.isFinite(h.adc) && Number.isFinite(h.headcount))
           .map(h => ({ date: text(h.date), timestamp: Number(h.timestamp) || 0, mode: h.mode === 'daily' ? 'daily' : 'annual', adc: h.adc, headcount: h.headcount }));
