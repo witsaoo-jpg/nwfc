@@ -148,12 +148,9 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">ประเภทหอผู้ป่วย (Ward Type)</label>
                     <select id="wardType" onchange="updatePreset()" class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
-                        <option value="custom">-- กำหนดเอง --</option>
-                        <option value="ward_gen">หอผู้ป่วยสามัญ (General Ward)</option>
-                        <option value="icu">หอผู้ป่วยวิกฤต (ICU)</option>
-                        <option value="opd">ผู้ป่วยนอก (OPD)</option>
+                        <option value="custom">-- กำหนดเอง / ใช้ค่าจากขั้นตอนที่ 2 --</option>
                     </select>
-                    <p class="text-[10px] text-gray-400 mt-1 pl-1">ค่า NHPPD ตั้งต้นเพื่อทดลองคำนวณ (ไม่ใช่เกณฑ์มาตรฐาน) ควรใช้ค่าจริงจากขั้นตอนที่ 2</p>
+                    <p class="text-[10px] text-gray-500 mt-1 pl-1" id="wardInfo"></p>
                 </div>
                 <div>
                     <label for="adc" class="block text-sm font-medium text-gray-700 mb-1">ขั้นตอนที่1 จำนวนผู้ป่วยเฉลี่ย (ADC)</label>
@@ -328,7 +325,7 @@
                         <span class="text-lg text-gray-300 ml-2">คน</span>
                     </div>
                     <p class="text-xs text-gray-400 mt-3" id="formulaDetail">
-                        (คำนวณจาก FTE x สัดส่วนที่เลือก)
+                        (จำนวนคนทั้งหน่วยงาน = FTE x 2,368 ÷ 2,080 x สัดส่วนที่เลือก)
                     </p>
                 </div>
             </div>
@@ -339,7 +336,7 @@
                 </h3>
                 <div id="compareGrid" class="w-full grid grid-cols-2 gap-3 items-center">
                     <div class="flex-1 w-full">
-                        <label class="block text-xs text-gray-600 mb-1 text-center" id="currentStaffLabel">จำนวนคนที่มีอยู่จริง (Current Staff)</label>
+                        <label class="block text-xs text-gray-600 mb-1 text-center" id="currentStaffLabel">จำนวนคนทั้งหน่วยงานที่มีอยู่จริง (Current Staff)</label>
                         <input type="number" id="currentStaff" placeholder="ระบุจำนวน" oninput="calculate()" class="w-full text-center text-2xl font-bold p-2 border border-gray-300 rounded focus:border-blue-500 focus:ring-0">
                     </div>
                     <div class="flex-1 w-full text-center p-2 rounded-lg bg-gray-100 transition-all duration-300" id="gapBox">
@@ -399,7 +396,7 @@
                         <p class="text-[10px] text-gray-400">คน</p>
                     </div>
                 </div>
-                <p class="text-xs text-blue-400 mt-3 text-center">*หมายเหตุ: คำนวณจากจำนวนคนขึ้นปฏิบัติงานจริง (Daily Staff) โดยอิงตาม % ที่กำหนด</p>
+                <p class="text-xs text-blue-700 mt-3 text-center" id="shiftNote"></p>
             </div>
             </div>
             </div>
@@ -438,7 +435,7 @@
                     </div>
                     <div class="flex flex-col sm:flex-row sm:items-start gap-2 text-sm">
                         <div class="sm:w-1/3 font-semibold text-blue-800 bg-blue-50 px-2 py-1 rounded self-start">Benefit FTE (ค่าชดเชย)</div>
-                        <div class="sm:w-2/3 text-gray-600 pt-1">= (จำนวนชม.ของจนท.1คนต่อปี + non P.H.วันลาวันหยุดนักขัตฤกษ์) ÷ จำนวนชม.ของจนท.1คนต่อปี คือ (2080+288)/2080=1.14(ปกติค่าเฉลี่ยอยู่ที่ 1.14 - 1.17)</div>
+                        <div class="sm:w-2/3 text-gray-600 pt-1">= (จำนวนชม.ของจนท.1คนต่อปี + non P.H.วันลาวันหยุดนักขัตฤกษ์) ÷ จำนวนชม.ของจนท.1คนต่อปี คือ (2080+288)/2080=1.14<br>ค่าตั้งต้น 1.14 ปรับได้ตามสิทธิ์วันลาของแต่ละโรงพยาบาล เช่น โรงพยาบาลเอกชน</div>
                     </div>
                     <div class="flex flex-col sm:flex-row sm:items-start gap-2 text-sm">
                         <div class="sm:w-1/3 font-semibold text-blue-800 bg-blue-50 px-2 py-1 rounded self-start">ชม.ทำงาน/วัน</div>
@@ -482,6 +479,18 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <div class="bg-blue-50 border border-blue-100 rounded-lg p-3 sm:p-5">
+                <h3 class="text-blue-800 font-bold text-sm mb-1">เกณฑ์อัตรากำลังพยาบาลขั้นต่ำ (สภาการพยาบาล, 2548)</h3>
+                <p class="text-xs text-gray-600 mb-3">ชั่วโมงการพยาบาลต่อวันนอน และสัดส่วน RN : ผู้ป่วย ในวงเล็บ (ห้องผ่าตัด วิสัญญี และห้องคลอด ใช้ RN 2 คนต่อผู้ป่วย 1 คน)</p>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full bg-white rounded-md overflow-hidden shadow-sm text-xs md:text-sm">
+                        <thead class="bg-blue-100 text-blue-900"><tr><th class="py-2 px-3 text-left">หน่วยงาน</th><th class="py-2 px-3 text-center">ทุติยภูมิ</th><th class="py-2 px-3 text-center">ตติยภูมิ</th></tr></thead>
+                        <tbody class="divide-y divide-gray-100" id="tnmcBody"></tbody>
+                    </table>
+                </div>
+                <p class="text-xs text-gray-500 mt-2">ที่มา: ประกาศสภาการพยาบาล เรื่อง มาตรฐานบริการการพยาบาลและการผดุงครรภ์ระดับทุติยภูมิและระดับตติยภูมิ ราชกิจจานุเบกษา เล่ม 122 ตอนที่ 94 ง วันที่ 3 พฤศจิกายน 2548</p>
             </div>
 
             <div class="bg-orange-50 border border-orange-100 rounded-lg p-5">
@@ -608,6 +617,24 @@
                 <p class="text-sm" id="installStatus"></p>
                 <ol class="hidden list-decimal pl-5 mt-2 space-y-1 text-sm" id="installSteps"></ol>
                 <button type="button" id="installBtn" onclick="installApp()" class="hidden mt-3 w-full min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg px-4 py-2">ติดตั้งแอปในเครื่องนี้</button>
+            </section>
+            <section class="border-t border-gray-200 pt-4">
+                <h3 class="font-bold mb-1">สำรองและย้ายข้อมูล</h3>
+                <p class="text-sm" id="backupInfo"></p>
+                <div class="grid grid-cols-2 gap-2 mt-3">
+                    <button type="button" id="exportBtn" onclick="exportBackup()" class="min-h-[44px] bg-green-700 hover:bg-green-800 disabled:bg-gray-300 text-white font-semibold rounded-lg px-3 py-2">สำรองข้อมูล</button>
+                    <button type="button" id="importBtn" onclick="document.getElementById('importFile').click()" class="min-h-[44px] border border-gray-300 hover:bg-gray-50 font-semibold rounded-lg px-3 py-2">นำเข้าข้อมูล</button>
+                </div>
+                <input type="file" id="importFile" accept=".json,application/json" class="hidden" onchange="readBackup(this)">
+                <div class="hidden mt-3 p-3 bg-yellow-50 border border-yellow-300 rounded-lg text-sm" id="importPanel">
+                    <p id="importSummary"></p>
+                    <div class="grid gap-2 mt-3">
+                        <button type="button" id="importReplaceBtn" onclick="applyBackup(true)" class="min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg px-3 py-2"></button>
+                        <button type="button" id="importNewBtn" onclick="applyBackup(false)" class="min-h-[44px] border border-blue-600 text-blue-700 font-semibold rounded-lg px-3 py-2">นำเข้าเฉพาะรหัสที่ยังไม่มี</button>
+                        <button type="button" onclick="cancelImport()" class="min-h-[44px] font-semibold">ยกเลิก</button>
+                    </div>
+                </div>
+                <p class="text-sm font-semibold mt-2" id="backupMsg" role="status"></p>
             </section>
             <section class="border-t border-gray-200 pt-4">
                 <h3 class="font-bold mb-1">ใช้งานออฟไลน์</h3>
@@ -760,7 +787,7 @@
       }
 
       // ---------- ตั้งค่า / ติดตั้งแอป ----------
-      const APP_VERSION = '4 (28 ธ.ค. 2569)'; // แก้พร้อมกับ CACHE_NAME ใน sw.js
+      const APP_VERSION = '5 (28 ธ.ค. 2569)'; // แก้พร้อมกับ CACHE_NAME ใน sw.js
       let deferredPrompt = null;
       let justInstalled = false;
 
@@ -846,10 +873,133 @@
         location.reload();
       }
 
+      // ---------- สำรอง / นำเข้าข้อมูล ----------
+      const UNIT_KEY = 'nursing_app_', HIST_KEY = 'nursing_history_';
+      let pendingImport = null;
+
+      const savedCodes = () => Object.keys(localStorage).filter(k => k.startsWith(UNIT_KEY)).map(k => k.slice(UNIT_KEY.length)).sort();
+      const parseOr = (text, fallback) => { try { return JSON.parse(text) ?? fallback; } catch (err) { return fallback; } };
+
+      function renderBackup() {
+        const n = savedCodes().length;
+        document.getElementById('backupInfo').textContent = n
+          ? `มีข้อมูล ${n} หน่วยงานในเครื่องนี้ ควรสำรองก่อนล้างเบราว์เซอร์หรือเปลี่ยนเครื่อง (ไฟล์มีเฉพาะข้อมูลที่กดบันทึกแล้ว)`
+          : 'ยังไม่มีข้อมูลที่บันทึกในเครื่องนี้ ถ้ามีไฟล์สำรอง เลือกนำเข้าข้อมูลได้';
+        document.getElementById('exportBtn').disabled = !n;
+      }
+
+      async function exportBackup() {
+        const units = savedCodes().map(code => ({
+          code,
+          data: parseOr(localStorage.getItem(UNIT_KEY + code), null),
+          history: parseOr(localStorage.getItem(HIST_KEY + code), [])
+        })).filter(u => u.data);
+        const now = new Date();
+        const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(x => String(x).padStart(2, '0')).join('-');
+        const name = `NWFC_backup_${day}.json`;
+        const file = new File([JSON.stringify({ format: 'nwfc-backup', version: 1, exportedAt: now.toISOString(), units }, null, 2)], name, { type: 'application/json' });
+        const msg = document.getElementById('backupMsg');
+        // มือถือที่แชร์ไฟล์นี้ได้ ให้เลือกที่เก็บเอง นอกนั้นดาวน์โหลด
+        if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file] });
+            msg.textContent = `ส่งไฟล์สำรอง ${units.length} หน่วยงานแล้ว`;
+            return;
+          } catch (err) {
+            if (err.name === 'AbortError') { msg.textContent = 'ยกเลิกการสำรองข้อมูล'; return; }
+          }
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(file);
+        a.download = name;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        msg.textContent = `สร้างไฟล์ ${name} แล้ว (${units.length} หน่วยงาน)`;
+      }
+
+      // รับเฉพาะช่องที่โปรแกรมรู้จัก และต้องเป็นตัวเลขในช่องตัวเลข
+      function cleanUnit(u) {
+        const code = typeof u?.code === 'string' ? u.code.trim() : '';
+        const d = u?.data;
+        if (!code || code.length > 100 || !d || typeof d !== 'object') return null;
+        const num = v => (v === '' || v == null || !Number.isFinite(Number(v))) ? '' : String(v);
+        const text = v => typeof v === 'string' ? v.slice(0, 300) : '';
+        const table = {};
+        for (let i = 1; i <= 5; i++) {
+          table['pt_' + i] = num(d.nhppdTable?.['pt_' + i]);
+          table['hr_' + i] = num(d.nhppdTable?.['hr_' + i]);
+        }
+        const data = { unitCode: code, unitName: text(d.unitName), wardType: text(d.wardType), nhppdTable: table,
+          shiftPlan: { morning: num(d.shiftPlan?.morning), afternoon: num(d.shiftPlan?.afternoon), night: num(d.shiftPlan?.night) } };
+        ['adc', 'nhppd', 'constant', 'benefit', 'workHours', 'staffPercentage', 'currentStaff', 'dutyStaff'].forEach(k => { data[k] = num(d[k]); });
+        if (d.mode === 'daily' || d.mode === 'annual') data.mode = d.mode;
+        const history = (Array.isArray(u.history) ? u.history : []).slice(-12)
+          .filter(h => h && Number.isFinite(h.adc) && Number.isFinite(h.headcount))
+          .map(h => ({ date: text(h.date), timestamp: Number(h.timestamp) || 0, mode: h.mode === 'daily' ? 'daily' : 'annual', adc: h.adc, headcount: h.headcount }));
+        return { code, data, history };
+      }
+
+      async function readBackup(input) {
+        const file = input.files[0];
+        input.value = ''; // เลือกไฟล์เดิมซ้ำได้
+        if (!file) return;
+        cancelImport();
+        const msg = document.getElementById('backupMsg');
+        const raw = file.size < 5e6 ? parseOr(await file.text().catch(() => ''), null) : null;
+        if (raw?.format !== 'nwfc-backup' || !Array.isArray(raw.units)) {
+          msg.textContent = 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของ NWFC หรือไฟล์เสียหาย ไม่มีข้อมูลใดเปลี่ยนแปลง';
+          return;
+        }
+        const units = [...new Map(raw.units.map(cleanUnit).filter(Boolean).map(u => [u.code, u])).values()];
+        if (!units.length) { msg.textContent = 'ไม่พบข้อมูลหน่วยงานในไฟล์นี้'; return; }
+        const have = new Set(savedCodes());
+        const dup = units.filter(u => have.has(u.code));
+        const skipped = raw.units.length - units.length;
+        pendingImport = units;
+        document.getElementById('importSummary').textContent = `พบ ${units.length} หน่วยงานในไฟล์`
+          + (dup.length ? ` มีรหัสซ้ำกับในเครื่อง ${dup.length} รหัส: ${dup.slice(0, 5).map(u => u.code).join(', ')}${dup.length > 5 ? ' ...' : ''}` : ' ไม่มีรหัสซ้ำกับในเครื่อง')
+          + (skipped ? ` (ข้าม ${skipped} รายการที่อ่านไม่ได้หรือซ้ำกันในไฟล์)` : '');
+        document.getElementById('importReplaceBtn').textContent = dup.length ? `นำเข้าทั้งหมด และแทนที่ ${dup.length} รหัสที่ซ้ำ` : 'นำเข้าทั้งหมด';
+        document.getElementById('importNewBtn').classList.toggle('hidden', !dup.length || dup.length === units.length);
+        document.getElementById('importPanel').classList.remove('hidden');
+        document.getElementById('importPanel').scrollIntoView({ block: 'nearest' });
+      }
+
+      function applyBackup(replace) {
+        if (!pendingImport) return;
+        const have = new Set(savedCodes());
+        const list = pendingImport.filter(u => replace || !have.has(u.code));
+        const before = list.flatMap(u => [UNIT_KEY + u.code, HIST_KEY + u.code]).map(k => [k, localStorage.getItem(k)]);
+        let text = `นำเข้าแล้ว ${list.length} หน่วยงาน พิมพ์รหัสหน่วยงานแล้วกด 🔍 เพื่อเปิดดู`;
+        try {
+          list.forEach(u => {
+            localStorage.setItem(UNIT_KEY + u.code, JSON.stringify(u.data));
+            localStorage.setItem(HIST_KEY + u.code, JSON.stringify(u.history));
+          });
+        } catch (err) { // พื้นที่ไม่พอ: คืนค่าเดิมทั้งหมด
+          before.forEach(([k]) => localStorage.removeItem(k));
+          before.forEach(([k, v]) => { if (v !== null) localStorage.setItem(k, v); });
+          text = 'นำเข้าไม่สำเร็จ พื้นที่เก็บข้อมูลของเบราว์เซอร์ไม่พอ ข้อมูลเดิมยังอยู่ครบ';
+        }
+        cancelImport();
+        renderBackup();
+        document.getElementById('backupMsg').textContent = text;
+      }
+
+      function cancelImport() {
+        pendingImport = null;
+        document.getElementById('importPanel').classList.add('hidden');
+        document.getElementById('backupMsg').textContent = '';
+      }
+
       function openSettings() {
         document.getElementById('appVersion').textContent = APP_VERSION;
         renderInstall();
         renderOffline();
+        cancelImport();
+        renderBackup();
         document.getElementById('settingsDialog').showModal();
       }
       function closeSettings() { document.getElementById('settingsDialog').close(); }
@@ -891,13 +1041,73 @@
             el.classList.toggle('hidden', !bad);
         }
 
+        // เกณฑ์อัตรากำลังขั้นต่ำ: ประกาศสภาการพยาบาล ราชกิจจานุเบกษา เล่ม 122 ตอนที่ 94 ง (3 พ.ย. 2548)
+        // [รหัส, ชื่อหน่วยงาน, ชม.การพยาบาลต่อวันนอน, RN : ผู้ป่วย]
+        const TNMC_LEVELS = [
+            ['s', 'ระดับทุติยภูมิ', [
+                ['ped', 'กุมารเวชกรรม', 4, '1:6'], ['ob', 'สูติกรรม', 4, '1:6'], ['gyn', 'นรีเวชกรรม', 4, '1:6'],
+                ['med', 'อายุรกรรม', 6, '1:4'], ['sur', 'ศัลยกรรม/ศัลยกรรมกระดูก', 4.8, '1:5'],
+                ['tra', 'ศัลยกรรมอุบัติเหตุ/ศัลยกรรมประสาท', 4.8, '1:5'], ['psy', 'จิตเวช', 6, '1:4'],
+                ['sp', 'หน่วยบำบัดเฉพาะ (ไตเทียม รังสีรักษา เคมีบำบัด)', 3, '1:2'], ['pri', 'หอผู้ป่วยพิเศษ', 6, '1:4'],
+                ['icu', 'หอผู้ป่วยหนัก (ผู้ใหญ่)', 12, '1:2'], ['picu', 'หอผู้ป่วยหนัก (เด็ก)', 12, '1:2']
+            ]],
+            ['t', 'ระดับตติยภูมิ', [
+                ['ped', 'กุมารเวชกรรม', 6, '1:4'], ['ob', 'สูติกรรม', 4, '1:6'], ['gyn', 'นรีเวชกรรม', 4, '1:6'],
+                ['med', 'อายุรกรรม', 6, '1:4'], ['sur', 'ศัลยกรรม/ศัลยกรรมกระดูก', 4.8, '1:5'],
+                ['tra', 'ศัลยกรรมอุบัติเหตุ/ศัลยกรรมประสาท', 6, '1:4'], ['psy', 'จิตเวช', 6, '1:4'],
+                ['sp', 'หน่วยบำบัดเฉพาะ (ไตเทียม รังสีรักษา เคมีบำบัด)', 3, '1:2'], ['pri', 'หอผู้ป่วยพิเศษ', 6, '1:4'],
+                ['icu', 'หอผู้ป่วยหนัก (ผู้ใหญ่)', 12, '1:2'], ['ccu', 'หอผู้ป่วยหนักโรคหัวใจ (ผู้ใหญ่)', 16, '1:1.5'],
+                ['picu', 'หอผู้ป่วยหนัก (เด็ก)', 16, '1:1.5']
+            ]]
+        ];
+        const TNMC = {}; // เช่น TNMC['t_med']
+
+        // สร้างตัวเลือกและตารางอ้างอิงจากข้อมูลชุดเดียวกัน
+        (function buildTnmc() {
+            const select = document.getElementById('wardType');
+            TNMC_LEVELS.forEach(([lv, level, rows]) => {
+                const group = document.createElement('optgroup');
+                group.label = level;
+                rows.forEach(([code, name, hours, ratio]) => {
+                    const key = lv + '_' + code;
+                    const unit = code === 'sp' ? 'ชม./ราย' : 'ชม./วันนอน';
+                    TNMC[key] = { level, name, hours, ratio, unit };
+                    group.append(new Option(`${name} - ${hours} ชม.`, key));
+                });
+                select.append(group);
+            });
+            const body = document.getElementById('tnmcBody');
+            const names = [...new Set(TNMC_LEVELS.flatMap(l => l[2].map(x => x[0])))]
+                .sort((a, b) => { const t = TNMC_LEVELS[1][2].map(x => x[0]); return t.indexOf(a) - t.indexOf(b); });
+            const cell = x => x ? `${x.hours} (${x.ratio})` : '-';
+            const addRow = cols => {
+                const tr = body.insertRow();
+                cols.forEach((c, i) => {
+                    const td = tr.insertCell();
+                    td.textContent = c;
+                    td.className = 'py-2 px-3 ' + (i ? 'text-center' : '');
+                });
+            };
+            names.forEach(c => addRow([(TNMC['t_' + c] || TNMC['s_' + c]).name + (c === 'sp' ? ' (ชม./ราย)' : ''), cell(TNMC['s_' + c]), cell(TNMC['t_' + c])]));
+            [['ผู้ป่วยนอก', '1:100'], ['อุบัติเหตุ-ฉุกเฉิน', '1:10'], ['ห้องผ่าตัด / วิสัญญี / ห้องคลอด', '2:1']]
+                .forEach(([n, x]) => addRow([n, `- (${x})`, `- (${x})`]));
+        })();
+
         function updatePreset() {
-            const type = document.getElementById('wardType').value;
-            const nhppdInput = document.getElementById('nhppd');
-            if (type === 'ward_gen') nhppdInput.value = 3.5;
-            else if (type === 'icu') nhppdInput.value = 12.0;
-            else if (type === 'opd') nhppdInput.value = 0.5;
-            calculate(); 
+            const w = TNMC[document.getElementById('wardType').value];
+            if (w) document.getElementById('nhppd').value = w.hours;
+            calculate();
+        }
+
+        function syncWardInfo() {
+            const key = document.getElementById('wardType').value, w = TNMC[key];
+            let text = 'เลือกเพื่อใช้ NHPPD ขั้นต่ำของสภาการพยาบาล (2548) ส่วน OPD, ER, OR, LR ไม่มีเกณฑ์เป็นชั่วโมง ให้กำหนดเอง';
+            if (w) {
+                text = `เกณฑ์ขั้นต่ำ ${w.level}: ${w.hours} ${w.unit}, RN : ผู้ป่วย = ${w.ratio} (สภาการพยาบาล, 2548)`;
+                if (key.endsWith('_sp')) text += ' ให้กรอก ADC เป็นจำนวนราย/วัน และถ้าเปิดเฉพาะวันทำการให้ปรับ Constant เป็น 1';
+                if (parseFloat(document.getElementById('nhppd').value) !== w.hours) text += ' | ขณะนี้ช่อง NHPPD ใช้ค่าอื่นที่กรอกเอง';
+            }
+            document.getElementById('wardInfo').innerText = text;
         }
 
         function calcNHPPDTable() {
@@ -952,6 +1162,10 @@
             let hours = parseFloat(document.getElementById('workHours').value);
             let staffPct = parseFloat(document.getElementById('staffPercentage').value) || 1; 
 
+            syncWardInfo();
+            document.getElementById('shiftNote').innerText = currentMode === 'daily'
+                ? '*แบ่งจากจำนวนคนที่ต้องขึ้นเวรวันนี้ ตาม % ที่กำหนด'
+                : '*แบ่งจำนวนคนทั้งหน่วยงานเข้าแต่ละเวรตาม % ที่กำหนด ยังไม่หักคนที่หยุดหรือลาในวันนั้น ถ้าต้องการจำนวนคนขึ้นเวรต่อวัน ให้ใช้โหมดจัดเวรรายวัน';
             // ชม.ทำงานว่างหรือไม่เกิน 0: ไม่แสดงผลที่ผิด
             const hoursOk = hours > 0;
             document.getElementById('hoursWarning').classList.toggle('hidden', hoursOk);
@@ -983,7 +1197,7 @@
                 adjustedHeadCount = fullHeadCount * staffPct;
                 
                 document.getElementById('formulaDetail').innerText = 
-                    `(คำนวณจาก FTE x สัดส่วนที่เลือก)`;
+                    `(จำนวนคนทั้งหน่วยงาน = FTE x 2,368 ÷ 2,080 x สัดส่วนที่เลือก)`;
             }
 
             document.getElementById('headCountResult').innerText = adjustedHeadCount.toFixed(2);
@@ -1099,6 +1313,7 @@
                 ["Unit Name", unitName],
                 [],
                 ["Parameters", "Value"],
+                ["Ward Type", (w => w ? `${w.name} (${w.level})` : 'กำหนดเอง')(TNMC[document.getElementById('wardType').value])],
                 ["ADC / Census", document.getElementById('adc').value],
                 ["NHPPD", document.getElementById('nhppd').value],
                 ["Constant", document.getElementById('constant').value],
@@ -1242,7 +1457,7 @@
                 if (oldDaily) { data.constant = '1.4'; data.benefit = '1.14'; }
                 setMode(data.mode || (oldDaily ? 'daily' : 'annual'));
                 document.getElementById('unitName').value = data.unitName || '';
-                document.getElementById('wardType').value = data.wardType || 'custom';
+                document.getElementById('wardType').value = TNMC[data.wardType] ? data.wardType : 'custom';
                 document.getElementById('adc').value = data.adc || 0;
                 
                 if (data.nhppdTable) {
@@ -1267,7 +1482,7 @@
                 calcNHPPDTable();
                 // ตารางอาจเขียนทับค่าที่บันทึกไว้ จึงใส่กลับอีกครั้ง
                 document.getElementById('nhppd').value = data.nhppd || 0;
-                document.getElementById('wardType').value = data.wardType || 'custom';
+                document.getElementById('wardType').value = TNMC[data.wardType] ? data.wardType : 'custom';
                 calculate();
                 
                 const history = JSON.parse(localStorage.getItem('nursing_history_' + unitCode) || '[]');
@@ -1419,7 +1634,7 @@
 
                 labelADC.innerHTML = 'Average Daily Census (คน/วัน)';
                 labelStep4.innerHTML = 'ขั้นตอนที่4 อัตรากำลัง FTE ที่ต้องการ (100%)';
-                labelCurrent.innerText = 'จำนวนคนที่มีอยู่จริง (Current Staff)';
+                labelCurrent.innerText = 'จำนวนคนทั้งหน่วยงานที่มีอยู่จริง (Current Staff)';
                 
                 document.getElementById('totalStaff').nextElementSibling.innerText = "Full Time Equivalent";
             }
@@ -1430,13 +1645,8 @@
             document.getElementById('rptDate').innerText = new Date().toLocaleDateString('th-TH');
             document.getElementById('rptUnitName').innerText = document.getElementById('unitName').value || '-';
             document.getElementById('rptUnitCode').innerText = document.getElementById('unitCode').value || '-';
-            const wtMap = {
-                'custom': 'กำหนดเอง',
-                'ward_gen': 'หอผู้ป่วยสามัญ (General)',
-                'icu': 'หอผู้ป่วยวิกฤต (ICU)',
-                'opd': 'ผู้ป่วยนอก (OPD)'
-            };
-            document.getElementById('rptWardType').innerText = wtMap[document.getElementById('wardType').value] || '-';
+            const ward = TNMC[document.getElementById('wardType').value];
+            document.getElementById('rptWardType').innerText = ward ? `${ward.name} (${ward.level})` : 'กำหนดเอง';
             
             document.getElementById('rptADC').innerText = document.getElementById('adc').value;
             document.getElementById('rptNHPPD').innerText = document.getElementById('nhppd').value;
