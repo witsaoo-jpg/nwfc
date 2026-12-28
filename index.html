@@ -117,7 +117,7 @@ table.t{border-collapse:collapse;width:100%}
 .dres .shifts>div:nth-child(1){background:#fff}
 .dbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 32px}
 .dpick{display:flex;flex-wrap:wrap;gap:12px 16px;margin-top:18px}.dpick>div:first-child{width:180px}.dpick{margin:0 0 16px}.dpick>div+div{width:260px;max-width:100%}.dpick input{background:var(--deep);border-color:#86B0B8;color:#fff;text-align:center;font-weight:600}.dsum{margin-left:auto;align-self:flex-end}
-.sthead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 20px}.sthead h3,.dres h3{margin:0;font-size:20px;font-weight:600;line-height:1.45}.stv{font-size:30px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;color:var(--num)}.stv small{font-size:17px;font-weight:400;color:var(--mute)}.sthint{margin:0 0 14px}.eq{margin-top:14px;padding:10px 14px;border-radius:6px;background:var(--hov);font-size:17px;font-variant-numeric:tabular-nums}.sthint+.eq{margin-top:0}
+.sthead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 20px}.sthead h3,.dres h3{margin:0;font-size:20px;font-weight:600;line-height:1.45}.stv{font-size:30px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;color:var(--num)}.stv small{font-size:17px;font-weight:400;color:var(--mute)}.two2{display:flex;flex-wrap:wrap;gap:0 28px}.two2 small{white-space:nowrap}.sthint{margin:0 0 14px}.eq{margin-top:14px;padding:10px 14px;border-radius:6px;background:var(--hov);font-size:17px;font-variant-numeric:tabular-nums}.sthint+.eq{margin-top:0}
 .dset{display:flex;gap:12px}.dset>div{width:140px;min-width:0}.dbar>div{max-width:100%}.dset label{color:var(--mute)}.dset input{text-align:center;font-weight:600}
 .g-5>div{display:flex;flex-direction:column}.g-5 .qty{margin-top:auto;padding-top:6px}
 details summary{cursor:pointer;min-height:46px;display:flex;align-items:center;justify-content:space-between;list-style:none;font-size:19px;font-weight:600;padding:8px 26px}
@@ -210,6 +210,7 @@ dialog{border:1px solid var(--pline);box-shadow:var(--pglow)}dialog::backdrop{ba
 .res .ans{font-size:88px}.res .ans::after{margin:0 -16px}
 body.annual .mbar{background:var(--glass);color:var(--ink);border-color:var(--pline);box-shadow:0 -8px 30px -6px var(--halo)}.mbar .l{color:var(--mute)}.mbar .r{color:var(--num)}.mbar a{background:var(--cta);color:var(--ctaink)}}
 @media (min-width:761px) and (max-width:980px){.brand span{display:none}.bar{column-gap:12px}nav a{padding:0 10px}.acts .btn{padding:0 14px}.acts .icon{padding:0}}
+@media (max-width:760px){.two2{flex-wrap:nowrap;width:100%;margin:4px 0 8px}.two2>div{flex:1}.two2 small:first-child{display:block;font-size:15px}}
 @media (max-width:440px){.brand{gap:8px}.acts{gap:5px}.acts .btn{padding:0 10px}.acts .icon{padding:0}}
 @media (max-width:380px){.brand b{display:none}.brand img{width:36px;height:36px}.acts .btn{padding:0 8px}.acts .icon{padding:0;width:44px}.res .ans{font-size:74px}.shifts .tm{white-space:normal}}
 /* รายงาน PDF */
@@ -225,6 +226,8 @@ body.annual .mbar{background:var(--glass);color:var(--ink);border-color:var(--pl
 #report .out span{display:block;color:#4B5563}#report .out b{display:block;font-size:34px;line-height:1.3}#report .out .main b{font-size:40px;line-height:1.1}
 #report .gap{display:flex;justify-content:space-between;background:#F9FAFB;border:1px solid #D1D5DB;border-radius:4px;padding:16px}
 #report .gap>div:last-child{text-align:right}#report .gap>div:last-child b{font-size:26px;line-height:1.3}
+#report table{width:100%;border-collapse:collapse;margin-bottom:22px}#report th,#report td{border:1px solid #D1D5DB;padding:2px 10px;text-align:right;font-weight:400}#report th:first-child,#report td:first-child{text-align:left}#report thead th{background:#F9FAFB;color:#4B5563;font-size:14px}#report tfoot td{font-weight:700;background:#F9FAFB}
+#report .out3{grid-template-columns:repeat(3,1fr);gap:16px}#report.day{padding-top:4px}#report.day table,#report.day .par,#report.day .out{margin-bottom:16px}#report.day .par{padding:10px 14px}#report.day .out>div{padding:8px}#report.day .gap{padding:10px 14px}#report.day .top{padding-bottom:10px;margin-bottom:14px}#report.day .out b{font-size:28px}#report.day .sign{margin-top:56px}#report.day .who{margin-bottom:12px}
 #report .sign{display:grid;grid-template-columns:1fr 1fr;gap:70px;margin:90px 24px 0;text-align:center}
 #report .sign div{border-top:1px solid #000;padding-top:8px}
 </style>
@@ -239,7 +242,7 @@ body.annual .mbar{background:var(--glass);color:var(--ink);border-color:var(--pl
 <button type="button" class="btn icon" onclick="openSettings()" aria-label="ตั้งค่า" title="ตั้งค่า"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path><circle cx="16" cy="7" r="2"></circle><circle cx="8" cy="17" r="2"></circle></svg></button>
 <button type="button" class="btn" id="exportMenuBtn" aria-expanded="false" aria-controls="exportMenu" onclick="toggleExport()">ส่งออก</button>
 <button type="button" class="btn pri" id="saveBtn" onclick="saveUnit()">บันทึก</button>
-<div class="menu" id="exportMenu" hidden><button type="button" onclick="generatePDF()">รายงาน PDF</button><button type="button" onclick="exportToExcel()">รายงาน Excel</button></div>
+<div class="menu" id="exportMenu" hidden><button type="button" onclick="generatePDF()">รายงาน PDF</button><button type="button" id="excelBtn" onclick="exportToExcel()">รายงาน Excel</button></div>
 </div>
 </div>
 </header>
@@ -345,7 +348,7 @@ body.annual .mbar{background:var(--glass);color:var(--ink);border-color:var(--pl
 <div class="phead"><div><h2>วันนี้ต้องมีคนขึ้นเวรกี่คน</h2><p style="color:var(--mute)" id="dWho"></p></div><button type="button" class="btn link" onclick="copyToDaily()">ใช้จำนวนผู้ป่วยจากแผนรายปี</button></div>
 <div class="sheet">
 <div class="sec">
-<div class="sthead"><h3>ขั้นที่ 1 ชั่วโมงการพยาบาลวันนี้</h3><div class="stv"><span id="dHours"></span> <small>ชม.</small></div></div>
+<div class="sthead"><h3>ขั้นที่ 1 ชั่วโมงการพยาบาลวันนี้</h3><div class="stv two2"><div><small>ผู้ป่วยรวม</small> <span id="dPts"></span> <small>คน</small></div><div><small>ชั่วโมงรวม</small> <span id="dHours"></span> <small>ชม.</small></div></div></div>
 <p class="hint sthint">กรอกจำนวนผู้ป่วยแต่ละประเภท คูณชั่วโมงตามเกณฑ์ Warstler (1970) แล้วรวมกัน</p>
 <div class="grid g-5" id="dBody"></div>
 <p class="eq" id="dEq1"></p>
@@ -627,7 +630,7 @@ body.annual .mbar{background:var(--glass);color:var(--ink);border-color:var(--pl
         $('dWho').textContent = [d.hospital, d.unitName, new Date().toLocaleDateString('th-TH', { dateStyle: 'full' })].filter(Boolean).join(' ');
         const used = WARSTLER.map(([i, , h]) => [i, num(x['pt_' + i]), h]);
         used.forEach(([i, n, h]) => { $('d_h_' + i).textContent = n ? `${n2(n)} คน × ${h} = ${n2(n * h)} ชม.` : `${h} ชม./คน`; });
-        $('dHours').textContent = n2(r.hours);
+        $('dPts').textContent = n2(r.pts); $('dHours').textContent = n2(r.hours);
         $('dEq1').textContent = r.pts ? `${used.filter(u => u[1]).map(u => `(${n2(u[1])} × ${u[2]})`).join(' + ')} = ${n2(r.hours)} ชม.` : 'ยังไม่มีผู้ป่วย กรอกจำนวนด้านบน';
         $('dNh').textContent = r.nh === null ? dash : f2(r.nh);
         $('dEq2').textContent = r.nh === null ? 'ชั่วโมงรวม ÷ จำนวนผู้ป่วยวันนี้' : `${n2(r.hours)} ชม. ÷ ผู้ป่วย ${n2(r.pts)} คน = ${f2(r.nh)} ชม./คน`;
@@ -755,11 +758,48 @@ body.annual .mbar{background:var(--glass);color:var(--ink);border-color:var(--pl
         return true;
       }
 
+      const line = (k, v) => el('p', {}, el('b', { textContent: k + ': ' }), v || '-');
+      const cell = (k, v) => el('div', {}, el('span', { textContent: k }), el('b', { textContent: v }));
+      const SIGN = () => el('div', { className: 'sign' }, el('div', { textContent: 'ผู้จัดทำ/คำนวณ' }), el('div', { textContent: 'หัวหน้าหอผู้ป่วย/ผู้ตรวจสอบ' }));
+
+      function dailyReport(d, r) {
+        const x = d.daily, pc = Math.round(r.pct * 100) + '%', today = new Date().toLocaleDateString('th-TH', { dateStyle: 'full' });
+        const big = (k, v, u) => el('div', {}, el('span', { textContent: k }), el('b', { textContent: v }), el('span', { textContent: u }));
+        const tr = (tag, ...c) => el('tr', {}, ...c.map(t => el(tag, { textContent: t })));
+        const on = r.gap !== undefined;
+        return [
+          el('div', { className: 'top' }, el('h1', { textContent: 'รายงานการจัดอัตรากำลังพยาบาลรายวัน' }), el('h2', { textContent: '(Daily Nursing Staffing Report)' }), el('p', { textContent: today })),
+          el('div', { className: 'who' }, el('div', {}, line('โรงพยาบาล', d.hospital)), el('div', {}, line('หอผู้ป่วย', d.unitName))),
+          el('h3', { textContent: '1. ผู้ป่วยและชั่วโมงการพยาบาลวันนี้' }),
+          el('table', {}, el('thead', {}, tr('th', 'ประเภทผู้ป่วย (Warstler, 1970)', 'ชม./คน', 'จำนวนคน', 'รวม (ชม.)')),
+            el('tbody', {}, ...WARSTLER.map(([i, name, h]) => tr('td', `${i} ${name}`, h.toFixed(1), n2(num(x['pt_' + i])), n2(num(x['pt_' + i]) * h)))),
+            el('tfoot', {}, tr('td', 'รวม', '', n2(r.pts), n2(r.hours)))),
+          el('h3', { textContent: '2. จำนวนคนที่ต้องขึ้นเวร' }),
+          el('div', { className: 'par' }, cell('NHPPD วันนี้', f2(r.nh)), cell('ชม.ทำงาน/คน', n2(r.w)), cell('สัดส่วนที่จัดได้', pc), cell('ต้องการ (คน)', f2(r.need))),
+          el('h3', { textContent: `3. แบ่งเวร (${r.actual ? `จากคนที่ขึ้นเวรจริง ${n2(r.base)} คน` : `จากการคำนวณ ${f2(r.base)} คน`})` }),
+          el('div', { className: 'out out3' }, ...SHIFTS.map(([, name, time], i) => big(`เวร${name} ${n2(r.pcts[i])}%`, n2(r.split[i]) + ' คน', time))),
+          el('h3', { textContent: '4. เทียบกับคนที่ขึ้นเวรจริง' }),
+          el('div', { className: 'gap' }, el('div', {}, line('คนที่ขึ้นเวรจริง', on ? n2(r.staff) + ' คน' : ''), line(`ต้องการ (${pc})`, f2(r.need) + ' คน'), line('Productivity', on ? `${r.prod}% ${prodText(r.prod)}` : '')),
+            el('div', {}, el('p', { textContent: 'ผลต่าง (Gap):' }), el('b', { textContent: on ? f2(r.gap) : '-' }))),
+          SIGN()];
+      }
+
+      async function dailyPDF() {
+        toggleExport(false);
+        const d = collect(), r = computeDaily(d.daily);
+        const stop = r.need === null ? 'กรอกจำนวนผู้ป่วยวันนี้และชั่วโมงทำงานก่อนส่งออก' : pctText(r.pctSum) || (r.actual && !r.staff ? 'กรอกจำนวนคนที่ขึ้นเวรจริงวันนี้ก่อนส่งออก' : !window.html2pdf ? 'ตัวสร้างรายงานยังโหลดไม่เสร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่' : '');
+        if (stop) { toast(stop); return; }
+        const now = new Date(), day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(v => String(v).padStart(2, '0')).join('-');
+        $('report').className = 'day';
+        $('report').replaceChildren(...dailyReport(d, r));
+        await savePDF(fileName(d).replace('NWFC_', 'NWFC_รายวัน_') + '_' + day);
+      }
+
       async function generatePDF() {
+        if (document.body.classList.contains('daily')) return dailyPDF();
         if (!readyToExport(window.html2pdf)) return;
         const x = reportData(), { d, r } = x;
-        const line = (k, v) => el('p', {}, el('b', { textContent: k + ': ' }), v || '-');
-        const cell = (k, v) => el('div', {}, el('span', { textContent: k }), el('b', { textContent: v }));
+        $('report').className = '';
         $('report').replaceChildren(
           el('div', { className: 'top' }, el('h1', { textContent: 'รายงานการคำนวณอัตรากำลังพยาบาล' }), el('h2', { textContent: '(Nursing Workforce Calculation Report)' }), el('p', { textContent: 'วันที่พิมพ์: ' + x.date })),
           el('div', { className: 'who' }, el('div', {}, line('โรงพยาบาล', d.hospital)), el('div', {}, line('หอผู้ป่วย', d.unitName))),
@@ -770,11 +810,15 @@ body.annual .mbar{background:var(--glass);color:var(--ink);border-color:var(--pl
             el('div', { className: 'main' }, el('span', { textContent: `จำนวนคน (Headcount) ที่ ${x.pct}` }), el('b', { textContent: f2(r.head) }), el('span', { textContent: 'คน' }))),
           el('h3', { textContent: '3. การเปรียบเทียบ (Gap Analysis)' }),
           el('div', { className: 'gap' }, el('div', {}, line('จำนวนคนที่มีอยู่จริง', d.currentStaff), line('จำนวนคนที่ต้องการ', f2(r.head))), el('div', {}, el('p', { textContent: 'ผลต่าง (Gap):' }), el('b', { textContent: x.gap }))),
-          el('div', { className: 'sign' }, el('div', { textContent: 'ผู้จัดทำ/คำนวณ' }), el('div', { textContent: 'หัวหน้าหอผู้ป่วย/ผู้ตรวจสอบ' })));
+          SIGN());
+        await savePDF(fileName(d));
+      }
+
+      async function savePDF(name) {
         toast('กำลังสร้าง PDF');
         try {
           await document.fonts?.ready;
-          await html2pdf().set({ margin: 10, filename: fileName(x.d) + '.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.sign', '.cr'] } }).from($('report')).save();
+          await html2pdf().set({ margin: 10, filename: name + '.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.sign', '.cr'] } }).from($('report')).save();
           toast('สร้างรายงาน PDF แล้ว');
         } catch (err) { console.error(err); toast('สร้าง PDF ไม่สำเร็จ ลองใหม่อีกครั้ง'); }
       }
@@ -809,7 +853,7 @@ body.annual .mbar{background:var(--glass);color:var(--ink);border-color:var(--pl
         const page = { '#daily': 'daily', '#ref': 'ref' }[location.hash] || 'annual';
         ['annual', 'daily', 'ref'].forEach(p => { $('page-' + p).hidden = p !== page; document.body.classList.toggle(p, p === page); });
         document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-        $('exportMenuBtn').hidden = page !== 'annual'; $('saveBtn').hidden = page === 'ref';
+        $('exportMenuBtn').hidden = page === 'ref'; $('excelBtn').hidden = page !== 'annual'; $('saveBtn').hidden = page === 'ref';
         toggleExport(false);
       }
 
@@ -840,7 +884,7 @@ body.annual .mbar{background:var(--glass);color:var(--ink);border-color:var(--pl
       }
 
       // ---------- ตั้งค่า / ติดตั้งแอป ----------
-      const APP_VERSION = '16 (28 ธ.ค. 2569)'; // แก้พร้อมกับ CACHE_NAME ใน sw.js
+      const APP_VERSION = '17 (28 ธ.ค. 2569)'; // แก้พร้อมกับ CACHE_NAME ใน sw.js
       let deferredPrompt = null;
       let justInstalled = false;
 
