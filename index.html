@@ -1,793 +1,837 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Nursing Workforce Calculation System (Plus Productivity)</title>
-    
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#2563eb">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    
-    <link rel="icon" type="image/png" href="nurse-icon.png">
-    <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <meta name="apple-mobile-web-app-title" content="NWFC">
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <style>
-        body { font-family: 'Sarabun', sans-serif; background-color: #f3f4f6; }
-        .fraction { display: inline-block; text-align: center; vertical-align: middle; margin: 0 0.2em; }
-        .fraction > span { display: block; padding-top: 0.1em; }
-        .fraction span.numerator { border-bottom: 2px solid white; }
-        .fraction span.denominator { border-top: 2px solid transparent; }
-        
-        .report-fraction span.numerator { border-bottom: 1px solid black; }
-        
-        input[type=number]::-webkit-inner-spin-button, 
-        input[type=number]::-webkit-outer-spin-button { 
-            -webkit-appearance: none; 
-            margin: 0; 
-        }
-
-        @keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
-        .gap-alert { animation: pulse-red 2s infinite; }
-
-        input[type=number] { -moz-appearance: textfield; appearance: textfield; }
-
-        /* เว้นขอบให้รอยบากและแถบสถานะเมื่อเปิดแบบแอป */
-        body {
-            padding-top: max(0.75rem, env(safe-area-inset-top)) !important;
-            padding-left: max(0.75rem, env(safe-area-inset-left)) !important;
-            padding-right: max(0.75rem, env(safe-area-inset-right)) !important;
-            padding-bottom: calc(3rem + env(safe-area-inset-bottom)) !important;
-        }
-        @media (max-width: 767px) {
-            /* 16px ขึ้นไป กัน iPhone ซูมหน้าจอเองตอนแตะช่องกรอก */
-            input:not(.text-2xl):not(.text-xl), select { font-size: 16px !important; min-height: 44px; }
-            .text-\[10px\] { font-size: 12px !important; }
-        }
-        @media (max-width: 379px) { td input[type=number] { padding-left: 0 !important; padding-right: 0 !important; } }
-        /* โหมดรายวันมี 3 ช่อง ให้ช่อง Productivity เต็มแถว */
-        .daily-mode #prodBox { grid-column: 1 / -1; }
-
-        #settingsDialog { width: min(28rem, calc(100vw - 1.5rem)); max-height: 90vh; margin: auto; padding: 0; border: 0; border-radius: 0.75rem; }
-        #settingsDialog::backdrop { background: rgba(17, 24, 39, 0.6); }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>NWFC คำนวณอัตรากำลังพยาบาล</title>
+<meta name="description" content="โปรแกรมคำนวณอัตรากำลังพยาบาลตามภาระงาน (Nursing Workforce Calculation System)">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0B4550">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NWFC">
+<link rel="icon" type="image/png" href="nurse-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--ink:#16323A;--mute:#4A636A;--line:#C9D4D7;--line2:#D5DEE0;--edge:#8FA3A8;--page:#E9EEEF;--deep:#0B4550;--main:#0B5563;--tint:#D6E8EB;--tint2:#A9CDD3;--good:#1B6B53;--bad:#A6341B;--warn:#6B4300;--warnbg:#FDF1DA}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 'IBM Plex Sans Thai','Sarabun','Noto Sans Thai',sans-serif;-webkit-text-size-adjust:100%;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3,p,dl,dd{margin:0}
+a{color:var(--main)}
+button,input,select{font:inherit;color:inherit}
+input,select{width:100%;height:46px;border:1px solid var(--edge);border-radius:6px;background:#fff;padding:0 12px;font-variant-numeric:tabular-nums}
+input[type=number]{appearance:textfield;-moz-appearance:textfield}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[readonly]{background:#EEF3F4;border-color:var(--line)}
+:focus-visible{outline:3px solid #E39A1F;outline-offset:2px}
+label,.lab{display:block;font-size:15px;font-weight:500;margin-bottom:6px}
+.hint{font-size:14px;color:var(--mute);margin-top:4px}
+.btn{min-height:46px;padding:0 18px;font-weight:600;background:#fff;border:1px solid var(--edge);border-radius:6px;cursor:pointer}
+.btn:hover{background:#F3F7F8}
+.btn.pri{color:#fff;background:var(--main);border-color:var(--main)}
+.btn.pri:hover{background:var(--deep)}
+.btn.link{color:var(--main)}
+.btn:disabled{opacity:.5;cursor:default}
+.icon{width:46px;padding:0;display:grid;place-items:center}
+.wrap{max-width:1320px;margin:0 auto;padding:0 24px}
+header{background:#fff;border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;column-gap:32px}
+.brand{display:flex;align-items:center;gap:12px;padding:12px 0;line-height:1.25}
+.brand img{width:42px;height:42px}
+.brand b{font-size:19px;display:block}
+.brand span{font-size:14px;color:var(--mute)}
+nav{display:flex;align-self:stretch}
+nav a{display:flex;align-items:center;min-height:46px;padding:0 16px;font-weight:500;color:var(--mute);text-decoration:none;white-space:nowrap}
+nav a[aria-current=page]{color:var(--main);font-weight:600;box-shadow:inset 0 -3px 0 var(--main)}
+.acts{margin-left:auto;display:flex;gap:8px;padding:12px 0;position:relative}
+.menu{position:absolute;right:0;top:64px;z-index:20;background:#fff;border:1px solid var(--edge);border-radius:8px;box-shadow:0 8px 24px rgba(11,69,80,.18);padding:6px;width:240px}
+.menu button{display:block;width:100%;min-height:46px;text-align:left;padding:0 14px;background:none;border:0;border-radius:6px;font-weight:500;cursor:pointer}
+.menu button:hover{background:var(--page)}
+main.wrap{padding-top:24px;padding-bottom:32px}
+.part{margin-bottom:32px}
+.phead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:14px}
+.phead h2{font-size:24px;line-height:1.35;font-weight:700}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:10px}
+.sec{padding:22px 26px}
+.sec+.sec{border-top:1px solid var(--line)}
+.sec h3{font-size:19px;font-weight:600;margin-bottom:14px}
+.grid{display:grid;gap:16px}
+.g-unit{grid-template-columns:repeat(12,minmax(0,1fr))}
+.g-unit>:nth-child(1),.g-unit>:nth-child(2){grid-column:span 6}
+.g-unit>:nth-child(3){grid-column:span 3}.g-unit>:nth-child(4){grid-column:span 6}.g-unit>:nth-child(5){grid-column:span 3}
+.g-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.g-adc{grid-template-columns:170px minmax(0,1fr)}
+.cols{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;align-items:start}
+.stack{display:grid;gap:24px}
+.big{font-size:19px;font-weight:600}
+table.t{border-collapse:collapse;width:100%}
+.t th,.t td{padding:7px 8px;border-bottom:1px solid var(--line2);text-align:right;font-variant-numeric:tabular-nums}
+.t th:first-child,.t td:first-child{text-align:left;padding-left:0}
+.t th:last-child,.t td:last-child{padding-right:0}
+.t thead th{font-size:14px;font-weight:500;color:var(--mute);vertical-align:bottom}
+.t tbody th{font-weight:500}
+.t tfoot th,.t tfoot td{font-weight:600;border-bottom:0;border-top:1px solid var(--ink)}
+.t tbody tr:last-child>*{border-bottom:0}
+.qty{display:flex;gap:6px;justify-content:flex-end}
+.qty input{width:84px;text-align:center;font-weight:600}
+.qty button{display:none;width:46px;height:46px;font-size:22px;border:0;border-radius:6px;background:var(--page);cursor:pointer}
+.qty button:last-child{background:var(--tint);color:var(--main)}
+.note{background:var(--warnbg);color:var(--warn);border-radius:6px;padding:10px 14px;font-size:15px}
+.res{background:var(--deep);color:#fff;border-radius:10px;padding:22px 26px 26px}
+.res .q{font-size:18px;font-weight:500}
+.res .ans{font-size:72px;line-height:1.1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.res .ans small,.dres small{font-size:21px;font-weight:500;letter-spacing:0}
+.res .chain{border-top:1px solid #4F8791;margin-top:14px;padding-top:14px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;color:#C5DADD}
+.row b{font-size:21px;font-weight:600;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.via{margin:5px 0 5px 4px;padding:5px 0 5px 18px;border-left:2px solid #4F8791;font-size:15px;color:#C5DADD}
+.via label{display:flex;align-items:center;gap:12px;margin:0;font-weight:400}
+.res select{background:var(--deep);border-color:#86B0B8;color:#fff}
+.cmp{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px 20px;align-items:center}
+.cmp .v{font-size:21px;font-weight:700;line-height:1.35}
+.cmp .s{font-size:15px;color:var(--mute)}
+.good{color:var(--good)}.bad{color:var(--bad)}.over{color:#7A4D00}
+.gauge{margin-top:18px}
+.gauge .trk{position:relative;height:12px;border-radius:6px;background:#D9E2E4}
+.gauge .ok{position:absolute;left:40%;width:20%;top:0;bottom:0;background:#7DB8A5}
+.gauge .pin{position:absolute;top:-5px;width:4px;height:22px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+.gauge .tick{position:relative;height:22px;margin-top:6px;font-size:14px;color:var(--mute)}
+.gauge .tick span{position:absolute;transform:translateX(-50%)}
+.gauge .tick span:first-child{transform:none}.gauge .tick span:last-child{transform:translateX(-100%)}
+.shifts{display:grid;gap:3px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.shifts>div{padding:16px 20px;background:var(--tint)}
+.shifts>div:nth-child(1){border-radius:8px 0 0 8px;background:#EDF5F6}
+.shifts>div:nth-child(3){border-radius:0 8px 8px 0;background:var(--tint2)}
+.shifts .n{font-size:46px;line-height:1.15;font-weight:700}
+.shifts .n small{font-size:17px;font-weight:500}
+.shifts .nm{font-weight:600}
+.shifts .tm:first-of-type{white-space:nowrap}.shifts .tm{font-size:15px;color:#35525A}
+.dres{background:var(--deep);color:#fff;border-radius:10px;padding:22px 26px 26px;margin-top:24px}
+.dres .ans{font-size:62px;line-height:1.15;font-weight:700;letter-spacing:-.02em}
+.dres select{background:var(--deep);border-color:#86B0B8;color:#fff}
+.dres .shifts{color:var(--ink);margin-top:20px}
+.dres .shifts>div:nth-child(1){background:#fff}
+.dbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 32px}
+details summary{cursor:pointer;min-height:46px;display:flex;align-items:center;justify-content:space-between;list-style:none;font-size:19px;font-weight:600;padding:8px 26px}
+details summary::-webkit-details-marker{display:none}details summary::after{content:'เปิดดู';font-size:16px;color:var(--main)}details[open] summary::after{content:'ปิด'}
+dl.f{display:grid;gap:14px}dl.f dt{font-weight:600}dl.f dd.src{font-size:15px;color:var(--mute)}
+.scroll{overflow-x:auto}
+footer{padding:8px 24px 36px;text-align:center;font-size:15px;color:var(--mute);line-height:1.7}
+footer img{margin-top:12px;max-width:100%}
+.mbar{display:none}
+dialog{width:min(30rem,calc(100vw - 1.5rem));max-height:90vh;margin:auto;padding:0;border:0;border-radius:10px;color:var(--ink)}
+dialog::backdrop{background:rgba(11,42,49,.6)}
+.dh{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 20px}
+.dh h2{font-size:19px}
+.dh button{border:0;background:none}
+.dsec{padding:18px 20px}.dsec+.dsec{border-top:1px solid var(--line)}
+.dsec h3{font-size:17px;margin-bottom:4px}.dsec p,.dsec li{font-size:15px}
+.dsec .btn{width:100%;margin-top:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.urow{display:flex;align-items:center;gap:8px;padding:10px 20px;border-bottom:1px solid var(--line2)}
+.urow .nm{flex:1;min-width:0}.urow .nm b{display:block;font-weight:600}.urow .nm span{font-size:14px;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:12px 20px;z-index:50;max-width:calc(100vw - 32px)}
+@media (max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+.wrap{padding:0 14px}.brand span{display:none}.bar{column-gap:0}.acts{gap:6px}.acts .btn{padding:0 14px}.acts .icon{padding:0}
+nav{order:3;width:100%;border-top:1px solid var(--line2)}nav a{flex:1;justify-content:center;padding:0 4px}
+.sec{padding:18px 16px}.phead h2{font-size:21px}
+.g-unit>*,.g-unit>:nth-child(n){grid-column:1/-1}.g-4{grid-template-columns:repeat(2,minmax(0,1fr))}.g-5{grid-template-columns:minmax(0,1fr)}
+.g-5>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}.g-5 label{margin:0}.g-5 .hint{margin:0;grid-row:2}.g-5 .qty{grid-row:1/3;grid-column:2}
+.qty button{display:block}.qty input{width:54px;padding:0}
+#clsTable th:nth-child(4),#clsTable td:nth-child(4){display:none}
+#clsTable th:nth-child(3),#clsTable td:nth-child(3){padding-right:0}
+.res,.dres{padding:18px 16px 22px;}.res .ans{font-size:60px}
+.shifts>div{padding:12px}.shifts .n{font-size:34px}.shifts .n small{display:block;font-size:14px}
+.cmp{grid-template-columns:112px minmax(0,1fr)}
+main.wrap{padding-top:18px;padding-bottom:16px}
+body.annual{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body.annual .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--deep);color:#fff;padding:10px 14px calc(10px + env(safe-area-inset-bottom));align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #4F8791}
+.mbar .l{font-size:14px;color:#C5DADD}.mbar .r{font-size:27px;line-height:1.15;font-weight:700}
+.mbar a{display:flex;align-items:center;min-height:46px;padding:0 16px;border-radius:6px;background:#fff;color:var(--deep);font-weight:600;text-decoration:none;white-space:nowrap}
+body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
+}
+.g-5 .qty{justify-content:stretch}.g-5 .qty input{width:100%;font-size:19px}
+@media (max-width:760px){.g-adc{grid-template-columns:minmax(0,1fr)}.g-5 .qty input{width:54px}.shifts .tm{font-size:14px;letter-spacing:-.01em}}
+@media (max-width:360px){.shifts>div{padding:10px 8px}.acts .btn{padding:0 10px}}
+/* รายงาน PDF */
+#report{width:190mm;background:#fff;color:#000;font-size:13px;line-height:1.35}
+#report h1{font-size:20px;text-align:center}
+#report .sub{text-align:center;margin-bottom:10px}
+#report h2{font-size:15px;margin:12px 0 4px;border-bottom:1.5px solid #000;padding-bottom:3px}
+#report table{width:100%;border-collapse:collapse}
+#report td,#report th{border:1px solid #999;padding:3px 7px 4px;text-align:left;vertical-align:top;font-weight:400}
+#report th{background:#EEF3F4;font-weight:600}
+#report .n{text-align:right;white-space:nowrap}
+#report .key td{font-weight:700;background:#D6E8EB}
+#report .rn{margin-top:5px;font-size:12px}
+#report .sign{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin:38px 20px 0;text-align:center}
+#report .sign div{border-top:1px solid #000;padding-top:5px}
+#report .p2 th:nth-child(1){width:47%}#report .p2 th:nth-child(3){width:27%}
+#report .cr{margin-top:14px;border-top:1px solid #999;padding-top:6px;text-align:center;font-size:11.5px}
+</style>
 </head>
-<body>
+<body class="annual">
+<header>
+<div class="wrap bar">
+<div class="brand"><img src="nurse-icon.png" alt=""><div><b>NWFC</b><span>คำนวณอัตรากำลังพยาบาล</span></div></div>
+<nav aria-label="หน้าหลัก"><a href="#annual">แผนรายปี</a><a href="#daily">จัดเวรรายวัน</a><a href="#ref">สูตรและเกณฑ์</a></nav>
+<div class="acts">
+<button type="button" class="btn icon" onclick="openSettings()" aria-label="ตั้งค่า" title="ตั้งค่า"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path><circle cx="16" cy="7" r="2"></circle><circle cx="8" cy="17" r="2"></circle></svg></button>
+<button type="button" class="btn" id="exportMenuBtn" aria-expanded="false" aria-controls="exportMenu" onclick="toggleExport()">ส่งออก</button>
+<button type="button" class="btn pri" id="saveBtn" onclick="saveUnit()">บันทึก</button>
+<div class="menu" id="exportMenu" hidden><button type="button" onclick="generatePDF()">รายงาน PDF</button><button type="button" onclick="exportToExcel()">รายงาน Excel</button></div>
+</div>
+</div>
+</header>
 
-    <div class="max-w-3xl lg:max-w-6xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden relative">
-        
-         <div class="bg-blue-600 p-4 sm:p-6 text-white flex items-center gap-3 sm:gap-4">
-            <div class="flex-shrink-0 bg-white p-1 rounded-full shadow-lg">
-                <img src="nurse-icon.png" alt="Logo" class="w-12 h-12 sm:w-16 sm:h-16 rounded-full object-cover shadow-sm">
-            </div>
-            <div class="flex-1 min-w-0">
-                <h1 class="text-lg sm:text-2xl font-bold leading-tight">🏥 โปรแกรมคำนวณ<br class="lg:hidden">อัตรากำลังพยาบาล</h1>
-                <p class="text-blue-100 text-xs sm:text-sm mt-1">Nursing Workforce Calculation System</p>
-            </div>
-            <button type="button" id="settingsBtn" onclick="openSettings()" aria-label="ตั้งค่า" title="ตั้งค่า" class="flex-shrink-0 self-start flex items-center justify-center gap-2 h-11 min-w-[44px] px-3 rounded-lg border border-white/40 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-white transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><circle cx="12" cy="12" r="3" stroke-width="2"></circle></svg>
-                <span class="hidden sm:inline text-sm font-semibold">ตั้งค่า</span>
-            </button>
-        </div>
+<main class="wrap">
+<form id="form" autocomplete="off" onsubmit="return false">
 
-        <div class="p-3 sm:p-6 space-y-6">
+<div id="page-annual">
+<section class="part" aria-labelledby="p1">
+<div class="phead"><h2 id="p1">ส่วนที่ 1 โรงพยาบาลและหอผู้ป่วย</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn link" onclick="openUnits()">เปิดที่บันทึกไว้</button><button type="button" class="btn link" onclick="newUnit()">เริ่มหน่วยงานใหม่</button></div></div>
+<div class="sheet sec">
+<div class="grid g-unit">
+<div><label for="hospital">โรงพยาบาล</label><input id="hospital" type="text" maxlength="150" placeholder="เช่น โรงพยาบาลชลบุรี"></div>
+<div><label for="unitName">หอผู้ป่วย</label><input id="unitName" type="text" maxlength="150" placeholder="เช่น อายุรกรรมหญิง"></div>
+<div><label for="level">ระดับโรงพยาบาล</label><select id="level"><option value="t">ตติยภูมิ</option><option value="s">ทุติยภูมิ</option></select></div>
+<div><label for="wardKind">ประเภทหอผู้ป่วย</label><select id="wardKind"></select></div>
+<div><label for="unitCode">รหัสหน่วยงาน (ถ้ามี)</label><input id="unitCode" type="text" maxlength="60" placeholder="เช่น W01"></div>
+</div>
+<p class="hint" id="saveState" role="status" style="margin-top:12px"></p>
+</div>
+</section>
 
-            <div class="bg-gray-50 p-4 rounded-lg border border-gray-300 shadow-sm relative">
-                <div class="absolute top-0 right-0 -mt-2 -mr-2 w-4 h-4 bg-red-500 rounded-full animate-ping hidden" id="saveIndicator"></div>
-                <h3 class="text-sm font-bold text-gray-700 mb-3 uppercase tracking-wider border-b border-gray-200 pb-2">
-                    จัดการข้อมูลหน่วยงาน (Unit Management)
-                </h3>
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mb-4">
-                    <div class="md:col-span-4">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">รหัสหน่วยงาน (Code)</label>
-                        <div class="flex shadow-sm">
-                            <input type="text" id="unitCode" placeholder="เช่น W01" onchange="autoLoad()" class="w-full p-2 border border-gray-300 rounded-l-md focus:ring-blue-500 focus:border-blue-500 text-blue-800 font-bold">
-                            <button onclick="loadUnit()" class="bg-blue-500 text-white px-3 rounded-r-md hover:bg-blue-600 transition" title="ค้นหา/โหลดข้อมูล">
-                                🔍
-                            </button>
-                        </div>
-                        <p class="text-[10px] text-gray-400 mt-1 pl-1">*ใช้รหัสนี้เพื่อเรียกดูข้อมูลเก่า</p>
-                    </div>
-                    <div class="md:col-span-8">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">ชื่อหน่วยงาน (Unit Name)</label>
-                        <input type="text" id="unitName" placeholder="ระบุชื่อหอผู้ป่วย..." class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
-                    </div>
-                </div>
-                
-                <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 pt-3 border-t border-gray-200 mt-4">
-                    <button onclick="saveUnit(this)" class="bg-green-600 hover:bg-green-700 text-white px-3 sm:px-4 py-2 min-h-[44px] rounded shadow flex items-center justify-center transition text-sm font-semibold">
-                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
-                        บันทึก (Save)
-                    </button>
-                    <button onclick="deleteUnit()" class="bg-red-500 hover:bg-red-600 text-white px-3 sm:px-4 py-2 min-h-[44px] rounded shadow flex items-center justify-center transition text-sm">
-                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                        ลบ (Delete)
-                    </button>
-                    <button onclick="clearForm()" class="col-span-2 sm:col-auto bg-gray-500 hover:bg-gray-600 text-white px-3 sm:px-4 py-2 min-h-[44px] rounded shadow flex items-center justify-center transition text-sm">
-                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                        ล้างค่า (New)
-                    </button>
-                    <div class="hidden sm:block flex-grow"></div>
-                    
-                    <button onclick="exportToExcel()" class="bg-green-500 hover:bg-green-600 text-white px-3 sm:px-4 py-2 min-h-[44px] rounded shadow flex items-center justify-center transition text-sm font-semibold">
-                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                        Export Excel
-                    </button>
+<section class="part" aria-labelledby="p2">
+<div class="phead"><h2 id="p2">ส่วนที่ 2 คำนวณอัตรากำลัง</h2></div>
+<div class="cols">
+<div class="sheet">
+<div class="sec">
+<h3>ขั้นที่ 1 ผู้ป่วยเฉลี่ยต่อวัน</h3>
+<div class="grid g-adc">
+<div><label for="adc">ADC (คน/วัน)</label><input id="adc" type="number" inputmode="decimal" min="0" step="any" class="big"></div>
+<div><label for="method">วิธีหา NHPPD</label><select id="method"><option value="class">จำแนกประเภทผู้ป่วย (Warstler)</option><option value="tnmc">ใช้เกณฑ์ขั้นต่ำสภาการพยาบาล</option></select></div>
+</div>
+</div>
+<div class="sec" id="boxClass">
+<h3 style="margin-bottom:2px">ขั้นที่ 2 จำแนกประเภทผู้ป่วย</h3>
+<p class="hint" style="margin:0 0 8px">ชั่วโมงต่อคนตามเกณฑ์ Warstler (1970)</p>
+<table class="t" id="clsTable">
+<thead><tr><th scope="col">ประเภท</th><th scope="col">ชม./คน</th><th scope="col">จำนวนคน</th><th scope="col">รวม (ชม.)</th></tr></thead>
+<tbody id="clsBody"></tbody>
+<tfoot><tr><th scope="row">รวม</th><td></td><td><span id="sumPt"></span> คน</td><td id="sumHr"></td></tr></tfoot>
+</table>
+<p class="note" id="adcWarning" role="status" style="margin-top:12px" hidden></p>
+</div>
+<div class="sec" id="boxTnmc" hidden>
+<h3>ขั้นที่ 2 ประเภทหอผู้ป่วย</h3>
+<label for="wardKind2">ประเภทหอผู้ป่วย</label><select id="wardKind2"></select>
+<p style="margin-top:14px;font-size:22px;font-weight:700" id="tnmcHours"></p>
+<p class="hint" id="tnmcNote"></p>
+</div>
+<div class="sec">
+<h3>ขั้นที่ 3 ค่าที่ใช้ในสูตร</h3>
+<div class="grid g-4">
+<div><label for="nhppd">NHPPD (ชม.)</label><input id="nhppd" type="number" step="any" min="0" readonly><div class="hint" id="nhSrc"></div></div>
+<div><label for="constant">ค่าคงที่</label><input id="constant" type="number" inputmode="decimal" min="0" step="any"><div class="hint">7 วัน ÷ 5 วัน</div></div>
+<div><label for="benefit">Benefit FTE</label><input id="benefit" type="number" inputmode="decimal" min="0" step="any"><div class="hint">ปรับตามสิทธิ์วันลาของโรงพยาบาล</div></div>
+<div><label for="workHours">ชม.ทำงาน/วัน</label><input id="workHours" type="number" inputmode="decimal" min="0" step="any"><div class="hint">8 ชม. หักพัก 1 ชม.</div></div>
+</div>
+<p class="note" id="paramWarning" role="status" style="margin-top:12px" hidden></p>
+</div>
+</div>
 
-                    <button onclick="generatePDF()" class="bg-purple-600 hover:bg-purple-700 text-white px-3 sm:px-4 py-2 min-h-[44px] rounded shadow flex items-center justify-center transition text-sm font-semibold">
-                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                        พิมพ์ PDF
-                    </button>
-                </div>
-            </div>
-            
-            <div class="flex justify-center -mb-2">
-                <div class="bg-gray-200 p-1 rounded-lg flex w-full sm:w-auto relative shadow-inner">
-                    <button onclick="switchMode('annual')" id="btnAnnual" class="flex-1 sm:flex-none sm:w-52 px-2 sm:px-4 py-2 min-h-[44px] rounded-md text-sm font-bold transition-all duration-300 shadow bg-white text-blue-600">
-                        📅 แผนรายปี (FTE)
-                    </button>
-                    <button onclick="switchMode('daily')" id="btnDaily" class="flex-1 sm:flex-none sm:w-52 px-2 sm:px-4 py-2 min-h-[44px] rounded-md text-sm font-bold transition-all duration-300 text-gray-500 hover:text-gray-700">
-                        ☀️ จัดเวรรายวัน (Daily)
-                    </button>
-                </div>
-            </div>
+<div class="stack">
+<div class="res" id="result" aria-live="polite">
+<div class="q">ต้องมีพยาบาลทั้งหน่วยงาน</div>
+<div class="ans"><span id="rHead"></span> <small>คน</small></div>
+<div class="chain">
+<div class="row"><span>ภาระงานต่อวัน</span><b id="rLoad"></b></div>
+<div class="via" id="rVia1"></div>
+<div class="row"><span>ขั้นที่ 4 อัตรากำลังที่ต้องการ</span><b id="rFte"></b></div>
+<div class="via">× 2,368 ÷ 2,080</div>
+<div class="row"><span>ขั้นที่ 5 คนทั้งหน่วยงาน เต็มกรอบ</span><b id="rFull"></b></div>
+<div class="via"><label for="staffPercentage">× สัดส่วนคนที่จัดได้ <select id="staffPercentage" style="width:106px"><option value="1">100%</option><option value="0.9">90%</option><option value="0.8">80%</option><option value="0.75">75%</option><option value="0.7">70%</option><option value="0.6">60%</option></select></label></div>
+</div>
+</div>
+<div class="sheet sec">
+<h3>เทียบกับที่มีอยู่จริง</h3>
+<div class="cmp">
+<div><label for="currentStaff">คนทั้งหน่วยงาน</label><input id="currentStaff" type="number" inputmode="decimal" min="0" step="any" class="big"></div>
+<div role="status"><div class="v" id="gapV"></div><div class="s" id="gapS"></div></div>
+<div><label for="dutyStaff">ขึ้นเวรเฉลี่ย/วัน</label><input id="dutyStaff" type="number" inputmode="decimal" min="0" step="any" class="big"></div>
+<div role="status"><div class="v" id="prodV"></div><div class="s" id="prodS"></div></div>
+</div>
+<div class="gauge" id="gauge" aria-hidden="true" hidden><div class="trk"><div class="ok"></div><div class="pin" id="pin"></div></div><div class="tick"><span style="left:0">50%</span><span style="left:40%">90</span><span style="left:60%">110</span><span style="left:100%">150%</span></div></div>
+<p class="hint" style="margin-top:10px">ขึ้นเวรเฉลี่ย/วัน = จำนวนเวรที่ทำจริงทั้งเดือน ÷ จำนวนวันในเดือน</p>
+</div>
+</div>
+</div>
+</section>
 
-            <!-- จอใหญ่: ซ้าย = กรอกข้อมูล, ขวา = ผลลัพธ์ -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-            <div class="space-y-6 min-w-0">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">ประเภทหอผู้ป่วย (Ward Type)</label>
-                    <select id="wardType" onchange="updatePreset()" class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
-                        <option value="custom">-- กำหนดเอง / ใช้ค่าจากขั้นตอนที่ 2 --</option>
-                    </select>
-                    <p class="text-[10px] text-gray-500 mt-1 pl-1" id="wardInfo"></p>
-                </div>
-                <div>
-                    <label for="adc" class="block text-sm font-medium text-gray-700 mb-1">ขั้นตอนที่1 จำนวนผู้ป่วยเฉลี่ย (ADC)</label>
-                    <input type="number" id="adc" value="0" oninput="calcNHPPDTable(); calculate();" class="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
-                    <p class="text-[10px] text-gray-400 mt-1 pl-1" id="adcSubtext">Average Daily Census (คน/วัน)</p>
-                    <p class="hidden text-xs text-red-600 font-semibold mt-1 pl-1" id="adcWarning"></p>
-                </div>
-            </div>
+<section class="part" aria-labelledby="p3">
+<div class="phead"><h2 id="p3">ส่วนที่ 3 แบ่งเวร เช้า บ่าย ดึก</h2></div>
+<div class="sheet">
+<div class="sec">
+<h3 style="margin-bottom:2px">พยาบาลวิชาชีพ (RN) ขั้นต่ำต่อเวร ตามเกณฑ์สภาการพยาบาล</h3>
+<p class="hint" id="cSub" style="margin:0 0 14px"></p>
+<div class="shifts" id="cShifts" aria-live="polite"></div>
+<div id="cNote" style="margin-top:14px"></div>
+</div>
+<div class="sec">
+<h3 style="margin-bottom:2px">ที่มาและการแบ่งตามภาระงาน</h3>
+<p class="hint" style="margin:0 0 10px">แก้จำนวนผู้ป่วยแต่ละเวรได้ ถ้าไม่กรอก โปรแกรมใช้ค่าที่แสดงเป็นตัวจาง</p>
+<div class="grid" style="grid-template-columns:minmax(0,260px);margin-bottom:10px"><div><label for="shiftPreset">สัดส่วนเวรตามภาระงาน</label><select id="shiftPreset"><option value="ipd">IPD 40 / 30 / 30</option><option value="er">ER 45 / 30 / 25</option><option value="lr">LR 50 / 25 / 25</option><option value="or">OR/AN 70 / 20 / 10</option><option value="custom">กำหนดเอง</option></select></div></div>
+<div class="scroll"><table class="t" style="min-width:320px">
+<thead><tr><th scope="col">เวร</th><th scope="col" id="ptHead">ผู้ป่วยในเวร</th><th scope="col">RN ขั้นต่ำ</th><th scope="col">สัดส่วน (%)</th><th scope="col">แบ่งคนทั้งหน่วยงาน</th></tr></thead>
+<tbody id="shBody"></tbody>
+<tfoot><tr><th scope="row">รวม</th><td></td><td id="shRn"></td><td id="shPct"></td><td id="shAll"></td></tr></tfoot>
+</table></div>
+<p class="note" id="pctWarning" role="status" style="margin-top:12px" hidden>สัดส่วนเวรรวมกันต้องเท่ากับ 100%</p>
+<p class="hint" style="margin-top:12px">ช่อง "แบ่งคนทั้งหน่วยงาน" ยังไม่หักคนที่หยุดหรือลาในวันนั้น ถ้าต้องการจำนวนคนขึ้นเวรตามภาระงานของแต่ละวัน ให้ใช้ <a href="#daily">จัดเวรรายวัน</a></p>
+</div>
+</div>
+</section>
 
-            <div class="bg-orange-50 p-3 sm:p-5 rounded-lg border border-orange-200">
-                <h3 class="text-sm font-bold text-orange-800 mb-4 uppercase tracking-wider border-b pb-2 border-orange-200 flex justify-between items-center">
-                    <span>ขั้นตอนที่2 คำนวณค่า NHPPD ตามประเภทผู้ป่วย(Warstler, 1970) </span>
-                    <button onclick="resetNHPPDTable()" class="text-xs text-orange-400 hover:text-orange-600 font-normal underline whitespace-nowrap flex-shrink-0 ml-2 min-h-[44px]">รีค่าเริ่มต้น</button>
-                </h3>
-                
-                <div class="overflow-x-auto mb-4">
-                    <table class="w-full text-sm">
-                        <thead>
-                            <tr class="bg-orange-100 text-orange-900 border-b border-orange-200">
-                                <th class="py-2 px-2 text-left font-semibold">ประเภท (Type)</th>
-                                <th class="py-2 px-2 text-center w-20 font-semibold">จำนวนคน</th>
-                                <th class="py-2 px-2 text-center w-20 font-semibold">ชม./คน</th>
-                                <th class="py-2 px-2 text-right w-24 font-semibold">รวม (ชม.)</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-orange-100">
-                            <tr>
-                                <td class="py-2 px-2 text-gray-700">5. Intensive Care</td>
-                                <td class="px-1"><input type="number" id="pt_5" value="0" min="0" oninput="calcNHPPDTable()" class="w-full p-1 border border-orange-200 rounded text-center focus:ring-1 focus:ring-orange-500"></td>
-                                <td class="px-1"><input type="number" id="hr_5" value="12.0" readonly tabindex="-1" class="w-full p-1 border border-orange-200 rounded text-center bg-gray-100 text-gray-600 cursor-not-allowed"></td>
-                                <td class="py-2 px-2 text-right font-mono text-orange-600" id="sum_hr_5">0.0</td>
-                            </tr>
-                            <tr>
-                                <td class="py-2 px-2 text-gray-700">4. Modified Intensive</td>
-                                <td class="px-1"><input type="number" id="pt_4" value="0" min="0" oninput="calcNHPPDTable()" class="w-full p-1 border border-orange-200 rounded text-center focus:ring-1 focus:ring-orange-500"></td>
-                                <td class="px-1"><input type="number" id="hr_4" value="7.5" readonly tabindex="-1" class="w-full p-1 border border-orange-200 rounded text-center bg-gray-100 text-gray-600 cursor-not-allowed"></td>
-                                <td class="py-2 px-2 text-right font-mono text-orange-600" id="sum_hr_4">0.0</td>
-                            </tr>
-                            <tr>
-                                <td class="py-2 px-2 text-gray-700">3. Intermediate Care</td>
-                                <td class="px-1"><input type="number" id="pt_3" value="0" min="0" oninput="calcNHPPDTable()" class="w-full p-1 border border-orange-200 rounded text-center focus:ring-1 focus:ring-orange-500"></td>
-                                <td class="px-1"><input type="number" id="hr_3" value="5.5" readonly tabindex="-1" class="w-full p-1 border border-orange-200 rounded text-center bg-gray-100 text-gray-600 cursor-not-allowed"></td>
-                                <td class="py-2 px-2 text-right font-mono text-orange-600" id="sum_hr_3">0.0</td>
-                            </tr>
-                            <tr>
-                                <td class="py-2 px-2 text-gray-700">2. Minimal Care</td>
-                                <td class="px-1"><input type="number" id="pt_2" value="0" min="0" oninput="calcNHPPDTable()" class="w-full p-1 border border-orange-200 rounded text-center focus:ring-1 focus:ring-orange-500"></td>
-                                <td class="px-1"><input type="number" id="hr_2" value="3.5" readonly tabindex="-1" class="w-full p-1 border border-orange-200 rounded text-center bg-gray-100 text-gray-600 cursor-not-allowed"></td>
-                                <td class="py-2 px-2 text-right font-mono text-orange-600" id="sum_hr_2">0.0</td>
-                            </tr>
-                            <tr>
-                                <td class="py-2 px-2 text-gray-700">1. Self Care</td>
-                                <td class="px-1"><input type="number" id="pt_1" value="0" min="0" oninput="calcNHPPDTable()" class="w-full p-1 border border-orange-200 rounded text-center focus:ring-1 focus:ring-orange-500"></td>
-                                <td class="px-1"><input type="number" id="hr_1" value="1.5" readonly tabindex="-1" class="w-full p-1 border border-orange-200 rounded text-center bg-gray-100 text-gray-600 cursor-not-allowed"></td>
-                                <td class="py-2 px-2 text-right font-mono text-orange-600" id="sum_hr_1">0.0</td>
-                            </tr>
-                        </tbody>
-                        <tfoot class="bg-orange-100 font-bold text-orange-900">
-                            <tr>
-                                <td class="py-2 px-2 text-right">รวม (Total)</td>
-                                <td class="py-2 px-2 text-center" id="grand_total_pt">0</td>
-                                <td class="py-2 px-2 text-center">-</td>
-                                <td class="py-2 px-2 text-right" id="grand_total_hr">0.0</td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
+<details class="sheet part" id="trend"><summary>แนวโน้มย้อนหลัง</summary><div class="sec" style="padding-top:4px">
+<p id="trendEmpty">บันทึกหน่วยงานนี้อย่างน้อย 1 ครั้งเพื่อเริ่มดูแนวโน้ม</p>
+<div id="trendBox" style="position:relative;height:260px;overflow:hidden" hidden><canvas id="trendChart"></canvas></div>
+<button type="button" class="btn" id="clearHist" style="margin-top:12px" onclick="clearHistory()" hidden>ล้างประวัติกราฟ</button>
+</div></details>
+</div>
 
-                <div class="flex items-center justify-between bg-white p-3 rounded border border-orange-200 shadow-sm">
-                    <div class="flex items-center gap-3 w-full">
-                        <div>
-                            <p class="text-[10px] text-gray-400 uppercase tracking-wide">Average NHPPD</p>
-                            <p class="text-3xl font-bold text-orange-600" id="calc_nhppd_result">0.00</p>
-                            <p class="text-[10px] text-gray-400 mt-1 font-mono" id="nhppd_formula_text">
-                                ( Workload ÷ ADC )
-                            </p>
-                        </div>
-                        <div class="hidden md:block h-12 w-px bg-gray-200 mx-2"></div>
-                        
-                        <div class="text-xs text-green-600 flex items-center bg-green-50 px-3 py-1.5 rounded-full hidden" id="sync_badge">
-                            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                            <span>ส่งค่าไปที่ Parameters แล้ว</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<div id="page-daily" hidden>
+<section class="part">
+<div class="phead"><div><h2>วันนี้ต้องมีคนขึ้นเวรกี่คน</h2><p style="color:var(--mute)" id="dWho"></p></div><button type="button" class="btn link" onclick="copyToDaily()">ใช้จำนวนผู้ป่วยจากแผนรายปี</button></div>
+<div class="sheet sec"><h3>ผู้ป่วยวันนี้ <span id="dPt"></span> คน</h3><div class="grid g-5" id="dBody"></div></div>
+<div class="dres">
+<div class="dbar"><div><div style="color:#C5DADD" id="dVia"></div><div class="ans"><span id="dNeed"></span> <small>คน ใน 24 ชั่วโมง</small></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:16px"><div><label for="d_pct" style="color:#C5DADD">สัดส่วนคนที่จัดได้</label><select id="d_pct" style="width:130px"><option value="1">100%</option><option value="0.95">95%</option><option value="0.9">90%</option><option value="0.85">85%</option><option value="0.8">80%</option><option value="0.75">75%</option><option value="0.7">70%</option><option value="0.6">60%</option></select></div></div></div>
+<div class="shifts" id="dShifts" aria-live="polite"></div>
+<p style="margin-top:14px;font-size:15px;color:#C5DADD" id="dNote"></p>
+</div>
+</section>
+</div>
+</form>
 
-            <div class="bg-gray-50 p-3 sm:p-5 rounded-lg border border-gray-200 transition-colors duration-300" id="paramSection">
-                <h3 class="text-sm font-bold text-gray-600 mb-4 uppercase tracking-wider border-b pb-2 border-gray-200">
-                    ขั้นตอนที่3 หา FTE โดยใส่ค่าตัวแปรการคำนวณ (Parameters)
-                </h3>
-                
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-6 mb-6">
-                    <div class="relative">
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">NHPPD (ชม.)</label>
-                        <input type="number" step="0.1" id="nhppd" value="0" oninput="calculate()" class="w-full p-1.5 border border-gray-300 rounded bg-white focus:ring-1 focus:ring-blue-500 transition-all duration-300">
-                        <div id="nhppd_highlight" class="absolute inset-0 border-2 border-orange-400 rounded opacity-0 pointer-events-none transition-opacity duration-500"></div>
-                    </div>
+<div id="page-ref" hidden>
+<div class="phead"><h2>สูตรและเกณฑ์ที่ใช้</h2></div>
+<div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+<div class="stack">
+<div class="sheet sec"><h3>สูตรคำนวณ</h3><dl class="f">
+<div><dt>ADC</dt><dd>จำนวนวันนอนของผู้ป่วยทั้งหมดใน 1 ปี ÷ 365</dd></div>
+<div><dt>NHPPD</dt><dd>ชั่วโมงความต้องการการพยาบาลของผู้ป่วยทุกคนรวมกัน ÷ ADC</dd></div>
+<div><dt>ขั้นที่ 4 FTE</dt><dd>ADC × NHPPD × 1.4 × Benefit FTE ÷ ชม.ทำงานต่อวัน</dd><dd class="src">Brown (1999)</dd></div>
+<div><dt>ขั้นที่ 5 จำนวนคนทั้งหน่วยงาน</dt><dd>FTE × 2,368 ÷ 2,080 × สัดส่วนคนที่จัดได้</dd></div>
+<div><dt>ค่าคงที่ 1.4</dt><dd>7 วันที่ผู้ป่วยต้องการ ÷ 5 วันที่ทำงาน</dd></div>
+<div><dt>Benefit FTE 1.14</dt><dd>(2,080 + 288) ÷ 2,080 โดย 288 ชม. คือวันลาตามสิทธิ์ 36 วัน × 8 ชม. ปรับได้ตามสิทธิ์วันลาของแต่ละโรงพยาบาล เช่น โรงพยาบาลเอกชน</dd></div>
+<div><dt>ชั่วโมงใน 1 ปี</dt><dd>2,080 = 8 ชม. × 5 วัน × 52 สัปดาห์ และ 2,368 = 2,080 + 288</dd></div>
+<div><dt>สัดส่วนคนที่จัดได้</dt><dd>ใช้เมื่อมีข้อจำกัดด้านบุคลากร เช่น 70–80% ไม่ใช่ Productivity และไม่ได้รับรองความปลอดภัยของผู้ป่วยด้วยตัวเอง</dd></div>
+<div><dt>Productivity</dt><dd>ชม.ที่ผู้ป่วยต้องการ ÷ ชม.ที่พยาบาลขึ้นเวรจริง × 100</dd><dd>90–110% คนเหมาะสมกับงาน ต่ำกว่า 90% คนเกินงาน สูงกว่า 110% คนน้อยเกินไป</dd><dd class="src">กฤษดา แสวงดี (2545 : 31), อิชยา สุวรรณกุล (2567)</dd></div>
+<div><dt>สัดส่วนเวรตามภาระงาน</dt><dd>IPD 40/30/30, ER 45/30/25, LR 50/25/25, OR/AN 70/20/10</dd><dd class="src">อิชยา สุวรรณกุล (2567)</dd></div>
+<div><dt>RN ขั้นต่ำต่อเวร</dt><dd>ผู้ป่วยในเวร × สัดส่วน RN : ผู้ป่วย ปัดเศษขึ้น</dd><dd class="src">สัดส่วนตามเกณฑ์สภาการพยาบาล (2548) เกณฑ์นี้ไม่ได้กำหนดร้อยละของแต่ละเวร</dd></div>
+</dl></div>
+<div class="sheet sec"><h3>ชั่วโมงการพยาบาลตามประเภทผู้ป่วย Warstler (1970)</h3><table class="t"><thead><tr><th scope="col">ประเภท</th><th scope="col">ชม./คน/วัน</th></tr></thead><tbody id="warBody"></tbody></table></div>
+</div>
+<div class="sheet sec"><h3 style="margin-bottom:2px">เกณฑ์อัตรากำลังขั้นต่ำ สภาการพยาบาล (2548)</h3><p class="hint" style="margin:0 0 8px">ชั่วโมงการพยาบาลต่อวันนอน และ RN : ผู้ป่วย ในวงเล็บ</p>
+<div class="scroll"><table class="t"><thead><tr><th scope="col">หน่วยงาน</th><th scope="col">ทุติยภูมิ</th><th scope="col">ตติยภูมิ</th></tr></thead><tbody id="tnmcBody"></tbody></table></div>
+<p class="hint" style="margin-top:12px">ถ้าใช้พยาบาลเวชปฏิบัติตรวจรักษาที่ผู้ป่วยนอก ใช้พยาบาล 1 คนต่อผู้ป่วย 30 คน</p>
+<p class="hint">ที่มา: ประกาศสภาการพยาบาล เรื่อง มาตรฐานบริการการพยาบาลและการผดุงครรภ์ระดับทุติยภูมิและระดับตติยภูมิ ราชกิจจานุเบกษา เล่ม 122 ตอนที่ 94 ง วันที่ 3 พฤศจิกายน 2548</p></div>
+</div>
+</div>
+</main>
 
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">ค่าคงที่ (Constant)</label>
-                        <input type="number" step="0.1" id="constant" value="1.4" oninput="calculate()" class="w-full p-1.5 border border-gray-300 rounded bg-white focus:ring-1 focus:ring-blue-500">
-                    </div>
+<footer>
+<div>ผู้ตรวจสอบโปรแกรม : อาจารย์อิชยา สุวรรณกุล</div>
+<div>พัฒนาโดย พว.วิษณุกรณ์ โอยา (รพ.ชลบุรี)</div>
+<div>ผลงานลิขสิทธิ์เลขที่ ว1.000136 กรมทรัพย์สินทางปัญญา</div>
+<a href="https://www.freecounterstat.com" title="free hit counters"><img src="https://counter1.optistats.ovh/private/freecounterstat.php?c=dfxnuny3jue2bh5nbg7b8nz8mg4n1hhp" alt="จำนวนผู้เข้าชม"></a>
+</footer>
 
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">Benefit FTE</label>
-                        <input type="number" step="0.01" id="benefit" value="1.14" oninput="calculate()" class="w-full p-1.5 border border-gray-300 rounded bg-white focus:ring-1 focus:ring-blue-500">
-                    </div>
+<div class="mbar"><div><div class="l" id="mL"></div><div class="r"><span id="mHead"></span> คน</div></div><a href="#result" onclick="event.preventDefault();document.getElementById('result').scrollIntoView({block:'start'})">ดูผล</a></div>
+<div id="toast" role="status" hidden></div>
+<div hidden><div id="report"></div></div>
 
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">ชม.ทำงาน/วัน</label>
-                        <input type="number" id="workHours" value="7" oninput="calculate()" class="w-full p-1.5 border border-gray-300 rounded bg-white focus:ring-1 focus:ring-blue-500">
-                        <p class="hidden text-xs text-red-600 font-semibold mt-1" id="hoursWarning">กรุณาระบุชั่วโมงทำงานมากกว่า 0</p>
-                    </div>
-                </div>
+<dialog id="unitsDialog" aria-labelledby="unitsTitle"><div class="dh"><h2 id="unitsTitle">หน่วยงานที่บันทึกไว้</h2><button type="button" class="btn icon" aria-label="ปิด" onclick="this.closest('dialog').close()">✕</button></div><div id="unitsList"></div></dialog>
 
-                <div class="bg-white p-3 rounded border border-blue-100 shadow-sm text-center">
-                    <p class="text-[10px] text-gray-400 uppercase font-bold mb-1 tracking-wider">สูตรการคำนวณ FTE (1 FTE = 2,368 ชม.)</p>
-                    <div class="text-sm text-gray-700 font-medium leading-relaxed">
-                        <span class="text-blue-600 font-bold">FTE</span> = 
-                        ( <span class="text-gray-900">ADC</span> × <span class="text-gray-900">NHPPD</span> × <span class="text-gray-900">Constant</span> × <span class="text-gray-900">Benefit</span> ) 
-                        ÷ <span class="text-gray-900">ชม.ทำงาน</span>
-                    </div>
-                </div>
-            </div>
+<dialog id="settingsDialog" aria-labelledby="settingsTitle">
+<div class="dh"><h2 id="settingsTitle">ตั้งค่า</h2><button type="button" class="btn icon" aria-label="ปิดหน้าต่างตั้งค่า" onclick="closeSettings()">✕</button></div>
+<div class="dsec"><h3>ติดตั้งแอป</h3><p id="installStatus"></p><ol id="installSteps" hidden></ol><button type="button" class="btn pri" id="installBtn" onclick="installApp()" hidden>ติดตั้งแอปในเครื่องนี้</button></div>
+<div class="dsec"><h3>สำรองและย้ายข้อมูล</h3><p id="backupInfo"></p>
+<div class="two"><button type="button" class="btn pri" id="exportBtn" onclick="exportBackup()">สำรองข้อมูล</button><button type="button" class="btn" id="importBtn" onclick="document.getElementById('importFile').click()">นำเข้าข้อมูล</button></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden onchange="readBackup(this)">
+<div class="note" id="importPanel" style="margin-top:12px" hidden><p id="importSummary"></p><button type="button" class="btn pri" id="importReplaceBtn" onclick="applyBackup(true)"></button><button type="button" class="btn" id="importNewBtn" onclick="applyBackup(false)">นำเข้าเฉพาะหน่วยงานที่ยังไม่มี</button><button type="button" class="btn" onclick="cancelImport()">ยกเลิก</button></div>
+<p id="backupMsg" role="status" style="font-weight:600;margin-top:8px"></p></div>
+<div class="dsec"><h3>ใช้งานออฟไลน์</h3><p id="offlineStatus">กำลังตรวจสอบ...</p></div>
+<div class="dsec"><h3>เวอร์ชัน</h3><p>เวอร์ชันที่ใช้อยู่: <span id="appVersion"></span></p><button type="button" class="btn" id="updateBtn" onclick="updateApp()">โหลดเวอร์ชันล่าสุด</button></div>
+</dialog>
 
-            </div>
-            <div class="space-y-6 min-w-0">
+<script>
+      const $ = id => document.getElementById(id);
+      const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+      const num = v => Math.max(0, parseFloat(v) || 0);
+      const f2 = x => x.toFixed(2);
 
-            <div class="text-center">
-                <p class="text-gray-500 mb-1 text-sm" id="step4Label">ขั้นตอนที่4 อัตรากำลัง FTE ที่ต้องการ (100%)</p>
-                <h2 class="text-5xl font-bold text-gray-700" id="totalStaff">0.00</h2>
-                <p class="text-gray-400 text-xs mt-1 uppercase tracking-widest">Full Time Equivalent</p>
-            </div>
+      // ---------- เกณฑ์อ้างอิง ----------
+      // Warstler (1970): [ประเภท, ชื่อ, ชม./คน]
+      const WARSTLER = [[5, 'หนักมาก', 12], [4, 'หนัก', 7.5], [3, 'หนักปานกลาง', 5.5], [2, 'เจ็บป่วยเล็กน้อย', 3.5], [1, 'พักฟื้น', 1.5]];
 
-            <div class="bg-gray-800 text-white rounded-xl p-4 sm:p-6 shadow-inner relative overflow-hidden">
-                <div class="absolute top-0 right-0 -mt-2 -mr-2 w-24 h-24 bg-white opacity-5 rounded-full blur-xl"></div>
-                
-                <h3 class="text-center text-yellow-400 text-sm font-semibold mb-4 uppercase tracking-widest">
-                    คำนวณจำนวนคน (Headcount)
-                </h3>
+      // สภาการพยาบาล ราชกิจจานุเบกษา เล่ม 122 ตอนที่ 94 ง (3 พ.ย. 2548)
+      // รหัส: [ชื่อ, [ชม., RN, ผู้ป่วย] ทุติยภูมิ, ตติยภูมิ, แบบนับผู้ป่วยในเวร]
+      // stay = ผู้ป่วยนอนอยู่ทุกเวร, flow = ผู้มารับบริการกระจายตามเวร, room = ต้องกรอกจำนวนที่ดูแลพร้อมกัน
+      const WARDS = {
+        med: ['อายุรกรรม', [6, 1, 4], [6, 1, 4], 'stay'],
+        sur: ['ศัลยกรรม/ศัลยกรรมกระดูก', [4.8, 1, 5], [4.8, 1, 5], 'stay'],
+        tra: ['ศัลยกรรมอุบัติเหตุ/ศัลยกรรมประสาท', [4.8, 1, 5], [6, 1, 4], 'stay'],
+        ped: ['กุมารเวชกรรม', [4, 1, 6], [6, 1, 4], 'stay'],
+        ob: ['สูติกรรม', [4, 1, 6], [4, 1, 6], 'stay'],
+        gyn: ['นรีเวชกรรม', [4, 1, 6], [4, 1, 6], 'stay'],
+        psy: ['จิตเวช', [6, 1, 4], [6, 1, 4], 'stay'],
+        pri: ['หอผู้ป่วยพิเศษ', [6, 1, 4], [6, 1, 4], 'stay'],
+        icu: ['หอผู้ป่วยหนัก (ผู้ใหญ่)', [12, 1, 2], [12, 1, 2], 'stay'],
+        ccu: ['หอผู้ป่วยหนักโรคหัวใจ (ผู้ใหญ่)', null, [16, 1, 1.5], 'stay'],
+        picu: ['หอผู้ป่วยหนัก (เด็ก)', [12, 1, 2], [16, 1, 1.5], 'stay'],
+        sp: ['หน่วยบำบัดเฉพาะ (ไตเทียม รังสีรักษา เคมีบำบัด)', [3, 1, 2], [3, 1, 2], 'room'],
+        opd: ['ผู้ป่วยนอก', [null, 1, 100], [null, 1, 100], 'flow'],
+        er: ['อุบัติเหตุ-ฉุกเฉิน', [null, 1, 10], [null, 1, 10], 'flow'],
+        or: ['ห้องผ่าตัด', [null, 2, 1], [null, 2, 1], 'room'],
+        an: ['พยาบาลวิสัญญี', [null, 2, 1], [null, 2, 1], 'room'],
+        lr: ['ห้องคลอด', [null, 2, 1], [null, 2, 1], 'room']
+      };
+      const LEVELS = { s: 'ทุติยภูมิ', t: 'ตติยภูมิ' };
+      const SHIFTS = [['m', 'เช้า', '08.00–16.00', 'pctMorning'], ['a', 'บ่าย', '16.00–24.00', 'pctAfternoon'], ['n', 'ดึก', '00.00–08.00', 'pctNight']];
+      // อิชยา สุวรรณกุล (2567)
+      const SHIFT_PRESETS = { ipd: [40, 30, 30], er: [45, 30, 25], lr: [50, 25, 25], or: [70, 20, 10] };
+      const PRESET_OF = { er: 'er', lr: 'lr', or: 'or', an: 'or' };
 
-                <div class="flex justify-center mb-6">
-                    <div class="bg-gray-700 p-2 rounded-lg border border-gray-600 flex items-center space-x-2">
-                        <label class="text-xs text-gray-300">สัดส่วนคนที่จัดได้ (Staffing %):</label>
-                        <select id="staffPercentage" onchange="calculate()" class="bg-gray-900 text-white text-sm border border-gray-500 rounded px-2 py-1 focus:ring-1 focus:ring-yellow-400 outline-none">
-                            <option value="1">100% (เต็มกรอบ)</option>
-                            <option value="0.9">90%</option>
-                            <option value="0.8">80%</option>
-                            <option value="0.75">75%</option>
-                            <option value="0.7" selected>70%</option>
-                            <option value="0.6">60%</option>
-                        </select>
-                    </div>
-                </div>
+      function wardOf(type) { // 't_med' -> ข้อมูลเกณฑ์ หรือ null
+        const [lv, kind] = String(type || '').split('_'), w = WARDS[kind];
+        const c = w && (lv === 's' ? w[1] : lv === 't' ? w[2] : null);
+        return c ? { lv, kind, name: w[0], level: LEVELS[lv], hours: c[0], rn: c[1], pt: c[2], count: w[3], ratio: `${c[1]}:${c[2]}`, unit: kind === 'sp' ? 'ชม./ราย' : 'ชม./วันนอน' } : null;
+      }
 
-                <div class="flex flex-col items-center justify-center mb-4">
-                    <div class="text-xl md:text-2xl font-serif italic flex items-center flex-wrap justify-center">
-                        <span class="mr-3">(ขั้นตอนที่5)หาจำนวนคน = </span>
-                        <span class="hidden" id="dailyFormula">ความต้องการวันนี้</span>
-                        <div class="fraction" id="annualFormula">
-                            <span class="numerator px-2">FTE × 2,368</span>
-                            <span class="denominator">2,080</span>
-                        </div>
-                        <span class="ml-2 text-yellow-300 text-lg"> × <span id="displayPct">70</span>%</span>
-                    </div>
-                </div>
+      // ---------- สร้างส่วนที่ซ้ำกันของหน้า ----------
+      function stepper(id, name) {
+        const input = el('input', { id, type: 'number', min: 0, step: 'any', inputMode: 'decimal' });
+        input.setAttribute('aria-label', 'จำนวนผู้ป่วย' + name);
+        const step = d => () => { input.value = Math.max(0, num(input.value) + d); input.dispatchEvent(new Event('input', { bubbles: true })); };
+        const b = (t, d, l) => { const x = el('button', { type: 'button', textContent: t, onclick: step(d) }); x.setAttribute('aria-label', l + 'ผู้ป่วย' + name); return x; };
+        return el('div', { className: 'qty' }, b('−', -1, 'ลด'), input, b('+', 1, 'เพิ่ม'));
+      }
+      const td = (...k) => el('td', {}, ...k), th = t => { const x = el('th', { textContent: t }); x.scope = 'row'; return x; };
 
-                <div class="text-center mt-2">
-                    <div class="inline-block bg-gray-900 px-6 py-3 rounded-lg border border-green-500 shadow-lg shadow-green-900/20">
-                        <span class="text-5xl font-bold text-green-400" id="headCountResult">0.00</span>
-                        <span class="text-lg text-gray-300 ml-2">คน</span>
-                    </div>
-                    <p class="text-xs text-gray-400 mt-3" id="formulaDetail">
-                        (จำนวนคนทั้งหน่วยงาน = FTE x 2,368 ÷ 2,080 x สัดส่วนที่เลือก)
-                    </p>
-                </div>
-            </div>
+      function buildPage() {
+        WARSTLER.forEach(([i, name, h]) => {
+          $('clsBody').append(el('tr', {}, th(`${i} ${name}`), td(h.toFixed(1)), td(stepper('pt_' + i, name)), el('td', { id: 'sum_' + i })));
+          const lab = el('label', { textContent: `${i} ${name}`, htmlFor: 'd_pt_' + i });
+          $('dBody').append(el('div', {}, lab, el('div', { className: 'hint', textContent: `${h} ชม./คน` }), stepper('d_pt_' + i, name)));
+          $('warBody').append(el('tr', {}, th(`${i} ${name}`), td(h.toFixed(1))));
+        });
+        SHIFTS.forEach(([k, name, time, pct]) => {
+          const p = el('input', { id: 'sp_' + k, type: 'number', min: 0, step: 'any', inputMode: 'decimal', style: 'width:84px;text-align:center' });
+          p.setAttribute('aria-label', 'ผู้ป่วยในเวร' + name);
+          const q = el('input', { id: pct, type: 'number', min: 0, max: 100, step: 'any', inputMode: 'decimal', style: 'width:72px;text-align:center' });
+          q.setAttribute('aria-label', 'สัดส่วนเวร' + name);
+          $('shBody').append(el('tr', {}, th(name), td(p), el('td', { id: 'rn_' + k }), td(q), el('td', { id: 'all_' + k })));
+        });
+        const cell = c => c ? `${c[0] ?? '-'} (${c[1]}:${c[2]})` : 'ไม่กำหนด';
+        Object.entries(WARDS).forEach(([k, w]) => $('tnmcBody').append(el('tr', {}, th(w[0] + (k === 'sp' ? ' ชม./ราย' : '')), td(cell(w[1])), td(cell(w[2])))));
+      }
 
-            <div class="bg-white rounded-xl p-4 shadow-md border-2 border-blue-100 mt-2 flex flex-col items-center">
-                <h3 class="text-center text-blue-800 text-sm font-bold mb-3 uppercase border-b pb-2 w-full">
-                    เปรียบเทียบอัตรากำลัง (Gap & Productivity Analysis)
-                </h3>
-                <div id="compareGrid" class="w-full grid grid-cols-2 gap-3 items-center">
-                    <div class="flex-1 w-full">
-                        <label class="block text-xs text-gray-600 mb-1 text-center" id="currentStaffLabel">จำนวนคนทั้งหน่วยงานที่มีอยู่จริง (Current Staff)</label>
-                        <input type="number" id="currentStaff" placeholder="ระบุจำนวน" oninput="calculate()" class="w-full text-center text-2xl font-bold p-2 border border-gray-300 rounded focus:border-blue-500 focus:ring-0">
-                    </div>
-                    <div class="flex-1 w-full text-center p-2 rounded-lg bg-gray-100 transition-all duration-300" id="gapBox">
-                        <p class="text-xs text-gray-500 mb-1">ผลต่าง (Gap)</p>
-                        <div class="text-3xl font-bold text-gray-400" id="gapResult">-</div>
-                        <p class="text-[10px] mt-1" id="gapText">รอข้อมูล</p>
-                    </div>
-
-                    <div class="flex-1 w-full" id="dutyStaffWrap">
-                        <label for="dutyStaff" class="block text-xs text-gray-600 mb-1 text-center">คนขึ้นเวรจริงเฉลี่ย/วัน (รวมทุกเวร)</label>
-                        <input type="number" id="dutyStaff" min="0" step="0.1" placeholder="ระบุจำนวน" oninput="calculate()" class="w-full text-center text-2xl font-bold p-2 border border-gray-300 rounded focus:border-blue-500 focus:ring-0">
-                        <p class="text-[10px] text-gray-400 mt-1 text-center">= จำนวนเวรที่ทำจริงทั้งเดือน ÷ จำนวนวันในเดือน</p>
-                    </div>
-                    <div class="flex-1 w-full text-center p-2 rounded-lg bg-gray-50 border border-gray-200 transition-all duration-300" id="prodBox">
-                        <p class="text-xs text-gray-500 mb-1">Productivity จริง</p>
-                        <div class="text-3xl font-bold text-gray-400" id="realProdResult">- %</div>
-                        <p class="text-[10px] mt-1" id="realProdText">ความหนักของงาน</p>
-                    </div>
-                    </div>
-            </div>
-
-            <div class="bg-blue-50 p-4 rounded-lg border border-blue-100 mt-6">
-                <div class="flex justify-between items-end mb-3">
-                    <h3 class="text-blue-800 font-semibold">ขั้นตอนที่6 แนะนำการจัดเวร (Daily Shift Plan)</h3>
-                    <div class="whitespace-nowrap flex-shrink-0 ml-2 text-[10px] text-blue-500 bg-white px-2 py-1 rounded border border-blue-100">
-                        รวม: <span id="totalShiftPct" class="font-bold">100</span>%
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-2 mb-3">
-                    <label for="shiftPreset" class="text-xs text-gray-600">สัดส่วนเวรตามหน่วยงาน:</label>
-                    <select id="shiftPreset" onchange="applyShiftPreset()" class="text-sm border border-blue-200 rounded px-2 py-1 bg-white">
-                        <option value="ipd">IPD (40 / 30 / 30)</option>
-                        <option value="er">ER (45 / 30 / 25)</option>
-                        <option value="lr">LR (50 / 25 / 25)</option>
-                        <option value="or">OR/AN (70 / 20 / 10)</option>
-                        <option value="custom">กำหนดเอง</option>
-                    </select>
-                </div>
-                <div class="grid grid-cols-3 gap-3 text-center">
-                    <div class="bg-white p-3 rounded shadow-sm border border-blue-100 hover:shadow-md transition">
-                        <label class="text-xs text-gray-500 block mb-1">เวรเช้า (%)</label>
-                        <input type="number" id="pctMorning" value="40" oninput="syncShiftPreset(); calculate()" class="w-full text-center border-b-2 border-blue-200 focus:border-blue-500 outline-none font-bold text-gray-700 mb-2">
-                        <p class="text-2xl font-bold text-blue-600" id="shiftMorning">0</p>
-                        <p class="text-[10px] text-gray-400">คน</p>
-                    </div>
-                    <div class="bg-white p-3 rounded shadow-sm border border-blue-100 hover:shadow-md transition">
-                        <label class="text-xs text-gray-500 block mb-1">เวรบ่าย (%)</label>
-                        <input type="number" id="pctAfternoon" value="30" oninput="syncShiftPreset(); calculate()" class="w-full text-center border-b-2 border-orange-200 focus:border-orange-500 outline-none font-bold text-gray-700 mb-2">
-                        <p class="text-2xl font-bold text-orange-500" id="shiftAfternoon">0</p>
-                        <p class="text-[10px] text-gray-400">คน</p>
-                    </div>
-                    <div class="bg-white p-3 rounded shadow-sm border border-blue-100 hover:shadow-md transition">
-                        <label class="text-xs text-gray-500 block mb-1">เวรดึก (%)</label>
-                        <input type="number" id="pctNight" value="30" oninput="syncShiftPreset(); calculate()" class="w-full text-center border-b-2 border-indigo-200 focus:border-indigo-500 outline-none font-bold text-gray-700 mb-2">
-                        <p class="text-2xl font-bold text-indigo-600" id="shiftNight">0</p>
-                        <p class="text-[10px] text-gray-400">คน</p>
-                    </div>
-                </div>
-                <p class="text-xs text-blue-700 mt-3 text-center" id="shiftNote"></p>
-            </div>
-            </div>
-            </div>
-
-            <div class="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-sm mt-4">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-sm font-bold text-gray-700 flex items-center">
-                        <svg class="w-4 h-4 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
-                        แนวโน้มภาระงานย้อนหลัง (Workforce Trends)
-                    </h3>
-                    <button onclick="clearHistory()" class="text-xs text-red-600 hover:text-red-700 underline min-h-[44px] px-2">ล้างประวัติกราฟ</button>
-                </div>
-                <div class="relative h-64 w-full min-w-0">
-                    <canvas id="trendChart"></canvas>
-                </div>
-                <p class="text-xs text-gray-400 mt-2 text-center">*กราฟจะอัปเดตเมื่อกดปุ่ม "บันทึก"</p>
-            </div>
-
-            <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm mt-8">
-                <h3 class="text-gray-700 font-bold text-base mb-4 border-b pb-2 flex items-center">
-                    <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-                    สูตรและที่มาของตัวแปร (Definitions & Formulas)
-                </h3>
-                <div class="space-y-3">
-                    <div class="flex flex-col sm:flex-row sm:items-start gap-2 text-sm">
-                        <div class="sm:w-1/3 font-semibold text-blue-800 bg-blue-50 px-2 py-1 rounded self-start">ADC (จำนวนผู้ป่วยเฉลี่ย)</div>
-                        <div class="sm:w-2/3 text-gray-600 pt-1">= จำนวนวันนอนของผู้ป่วยทั้งหมดใน 1 ปี ÷ 365 วัน</div>
-                    </div>
-                    <div class="flex flex-col sm:flex-row sm:items-start gap-2 text-sm">
-                        <div class="sm:w-1/3 font-semibold text-blue-800 bg-blue-50 px-2 py-1 rounded self-start">NHPPD (ชั่วโมงการพยาบาล)</div>
-                        <div class="sm:w-2/3 text-gray-600 pt-1">= จำนวนชั่วโมงความต้องการ การพยาบาลของผู้ป่วยรวมกันทุกคน ÷ จำนวนผู้ป่วยเฉลี่ยต่อวัน(ADC)</div>
-                    </div>
-                    <div class="flex flex-col sm:flex-row sm:items-start gap-2 text-sm">
-                        <div class="sm:w-1/3 font-semibold text-blue-800 bg-blue-50 px-2 py-1 rounded self-start">Constant (ค่าคงที่)</div>
-                        <div class="sm:w-2/3 text-gray-600 pt-1">= 1.4 (7วัน/5วัน=1.4 คือ อัตรากำลังทดแทนในวันหยุด)</div>
-                    </div>
-                    <div class="flex flex-col sm:flex-row sm:items-start gap-2 text-sm">
-                        <div class="sm:w-1/3 font-semibold text-blue-800 bg-blue-50 px-2 py-1 rounded self-start">Benefit FTE (ค่าชดเชย)</div>
-                        <div class="sm:w-2/3 text-gray-600 pt-1">= (จำนวนชม.ของจนท.1คนต่อปี + non P.H.วันลาวันหยุดนักขัตฤกษ์) ÷ จำนวนชม.ของจนท.1คนต่อปี คือ (2080+288)/2080=1.14<br>ค่าตั้งต้น 1.14 ปรับได้ตามสิทธิ์วันลาของแต่ละโรงพยาบาล เช่น โรงพยาบาลเอกชน</div>
-                    </div>
-                    <div class="flex flex-col sm:flex-row sm:items-start gap-2 text-sm">
-                        <div class="sm:w-1/3 font-semibold text-blue-800 bg-blue-50 px-2 py-1 rounded self-start">ชม.ทำงาน/วัน</div>
-                        <div class="sm:w-2/3 text-gray-600 pt-1">= เวลาขึ้นเวร (8 ชม.) - เวลาพัก (1 ชม.) = 7 ชม.</div>
-                    </div>
-                        
-                    <div class="flex flex-col sm:flex-row sm:items-start gap-2 text-sm mt-2 border-t pt-2 border-gray-100">
-                        <div class="sm:w-1/3 font-semibold text-blue-800 bg-blue-50 px-2 py-1 rounded self-start">FTE (Full-Time Equivalent)</div>
-                        <div class="sm:w-2/3 text-gray-600 pt-1">
-                            = ค่าเทียบเท่าพนักงานเต็มเวลา (8 ชม. x 5 วัน x 52 สัปดาห์ = 2,080 ชม.) + วันลาตามสิทธิ์ (288 ชม.) <br>
-                            <span class="font-bold text-gray-800">ดังนั้น 1 FTE = 2,368 ชม.</span>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row sm:items-start gap-2 text-sm">
-                        <div class="sm:w-1/3 font-semibold text-blue-800 bg-blue-50 px-2 py-1 rounded self-start">Non-Productive Hours (ชม.ไม่ได้งาน)</div>
-                        <div class="sm:w-2/3 text-gray-600 pt-1">= วันลาต่างๆ ตามสิทธิ์รวมประมาณ 36 วัน x 8 ชม. = 288 ชม.</div>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row sm:items-start gap-2 text-sm">
-                        <div class="sm:w-1/3 font-semibold text-blue-800 bg-blue-50 px-2 py-1 rounded self-start">Productive Hours (ชม.ที่ได้งาน)</div>
-                        <div class="sm:w-2/3 text-gray-600 pt-1">= ชม.ทำงานทั้งปี - ชม.ที่ไม่ได้งาน (2,080 - 288 = 1,792 ชม.)</div>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row sm:items-start gap-2 text-sm mt-2 border-t pt-2 border-gray-100">
-                        <div class="sm:w-1/3 font-semibold text-blue-800 bg-blue-50 px-2 py-1 rounded self-start">Productivity (ผลิตภาพ)</div>
-                        <div class="sm:w-2/3 text-gray-600 pt-1">
-                            = (จำนวนชั่วโมงความต้องการการพยาบาลของผู้ป่วย ÷ จำนวนชั่วโมงที่พยาบาลทำงาน) × 100 <br>
-                            <span class="text-xs text-gray-400 italic">(อ้างอิง: กฤษดา แสวงดี, 2545 : 31)</span><br>
-                            ชั่วโมงที่พยาบาลทำงาน = จำนวนเวรที่ขึ้นปฏิบัติงานจริง × ชม.ทำงาน/วัน (ไม่ใช่จำนวนคนทั้งหน่วยงาน)<br>
-                            การแปลผล: 90–110% = คนเหมาะสมกับงาน, ต่ำกว่า 90% = คนเกินงาน, สูงกว่า 110% = คนน้อยเกินไป
-                            <span class="text-xs text-gray-400 italic">(อิชยา สุวรรณกุล, 2567)</span>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row sm:items-start gap-2 text-sm bg-yellow-50 p-2 rounded border border-yellow-200 mt-2">
-                        <div class="sm:w-1/3 font-semibold text-yellow-800 bg-yellow-100 px-2 py-1 rounded self-start">Staffing % (สัดส่วนคนที่จัดได้)</div>
-                        <div class="sm:w-2/3 text-gray-700 pt-1">
-                            = ร้อยละของจำนวนคนที่คำนวณได้เต็มกรอบ (100%) ใช้เมื่อมีข้อจำกัดด้านบุคลากร เช่น 70–80%
-                            ค่านี้ไม่ใช่ Productivity และไม่ได้รับรองความปลอดภัยของผู้ป่วยด้วยตัวเอง ควรพิจารณาร่วมกับ Productivity จริงและสัดส่วนพยาบาลต่อผู้ป่วย
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-blue-50 border border-blue-100 rounded-lg p-3 sm:p-5">
-                <h3 class="text-blue-800 font-bold text-sm mb-1">เกณฑ์อัตรากำลังพยาบาลขั้นต่ำ (สภาการพยาบาล, 2548)</h3>
-                <p class="text-xs text-gray-600 mb-3">ชั่วโมงการพยาบาลต่อวันนอน และสัดส่วน RN : ผู้ป่วย ในวงเล็บ (ห้องผ่าตัด วิสัญญี และห้องคลอด ใช้ RN 2 คนต่อผู้ป่วย 1 คน)</p>
-                <div class="overflow-x-auto">
-                    <table class="min-w-full bg-white rounded-md overflow-hidden shadow-sm text-xs md:text-sm">
-                        <thead class="bg-blue-100 text-blue-900"><tr><th class="py-2 px-3 text-left">หน่วยงาน</th><th class="py-2 px-3 text-center">ทุติยภูมิ</th><th class="py-2 px-3 text-center">ตติยภูมิ</th></tr></thead>
-                        <tbody class="divide-y divide-gray-100" id="tnmcBody"></tbody>
-                    </table>
-                </div>
-                <p class="text-xs text-gray-500 mt-2">ที่มา: ประกาศสภาการพยาบาล เรื่อง มาตรฐานบริการการพยาบาลและการผดุงครรภ์ระดับทุติยภูมิและระดับตติยภูมิ ราชกิจจานุเบกษา เล่ม 122 ตอนที่ 94 ง วันที่ 3 พฤศจิกายน 2548</p>
-            </div>
-
-            <div class="bg-orange-50 border border-orange-100 rounded-lg p-5">
-                <h3 class="text-orange-800 font-bold text-sm mb-3">
-                      เกณฑ์ NHPPD ตามการจำแนกประเภทผู้ป่วย (อ้างอิง: Warstler, 1970)
-                </h3>
-                <div class="overflow-x-auto">
-                    <table class="min-w-full bg-white rounded-md overflow-hidden shadow-sm text-xs md:text-sm">
-                        <thead class="bg-orange-100 text-orange-900">
-                            <tr>
-                                <th class="py-2 px-3 text-left">ประเภทผู้ป่วย (Classification)</th>
-                                <th class="py-2 px-3 text-center">NHPPD (ชม.)</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-100">
-                            <tr><td class="py-2 px-3">5. Intensive Care</td><td class="py-2 px-3 text-center text-blue-600 font-bold">12.0</td></tr>
-                            <tr><td class="py-2 px-3">4. Modified Intensive Care</td><td class="py-2 px-3 text-center text-blue-600 font-bold">7.5</td></tr>
-                            <tr><td class="py-2 px-3">3. Intermediate Care</td><td class="py-2 px-3 text-center text-blue-600 font-bold">5.5</td></tr>
-                            <tr><td class="py-2 px-3">2. Minimal Care</td><td class="py-2 px-3 text-center text-blue-600 font-bold">3.5</td></tr>
-                            <tr><td class="py-2 px-3">1. Self Care</td><td class="py-2 px-3 text-center text-blue-600 font-bold">1.5</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    <div class="text-center mt-8 mb-8 text-gray-500 space-y-4">
-           <div class="text-sm font-medium opacity-75">
-    ผู้ตรวจสอบโปรแกรม : อาจารย์อิชยา สุวรรณกุล <br>
-    พัฒนาโดย พว.วิษณุกรณ์ โอยา (รพ.ชลบุรี) <br>
-    ผลงานลิขสิทธิ์เลขที่ ว1.000136 กรมทรัพย์สินทางปัญญา
-        </div>
-        <div class="flex justify-center items-center opacity-90">
-             <a href="https://www.freecounterstat.com" title="free hit counters">
-                <img src="https://counter1.optistats.ovh/private/freecounterstat.php?c=dfxnuny3jue2bh5nbg7b8nz8mg4n1hhp" border="0" title="free hit counters" alt="free hit counters">
-            </a>
-        </div>
-    </div>
-
-    <div id="reportContent" class="hidden bg-white p-8 max-w-[210mm] mx-auto text-black">
-        <div class="text-center mb-6 border-b-2 border-black pb-4">
-            <h1 class="text-2xl font-bold mb-2">รายงานการคำนวณอัตรากำลังพยาบาล</h1>
-            <h2 class="text-lg">(Nursing Workforce Calculation Report)</h2>
-            <p class="text-sm mt-2 text-gray-600">วันที่พิมพ์: <span id="rptDate"></span></p>
-        </div>
-
-        <div class="flex justify-between mb-6 text-sm">
-            <div>
-                <p><strong>หน่วยงาน:</strong> <span id="rptUnitName">-</span></p>
-                <p><strong>รหัสหน่วยงาน:</strong> <span id="rptUnitCode">-</span></p>
-            </div>
-            <div class="text-right">
-                <p><strong>ประเภทหอผู้ป่วย:</strong> <span id="rptWardType">-</span></p>
-            </div>
-        </div>
-
-        <div class="mb-6">
-            <h3 class="font-bold border-b border-gray-400 mb-2">1. ข้อมูลพื้นฐานและตัวแปร (Parameters)</h3>
-            <div class="grid grid-cols-4 gap-4 text-sm bg-gray-50 p-3 rounded border border-gray-200">
-                <div><span class="block text-gray-500 text-xs">ADC/Census</span><span class="font-bold text-lg" id="rptADC">0</span></div>
-                <div><span class="block text-gray-500 text-xs">NHPPD</span><span class="font-bold text-lg" id="rptNHPPD">0</span></div>
-                <div><span class="block text-gray-500 text-xs">Constant</span><span class="font-bold text-lg" id="rptConstant">1.4</span></div>
-                <div><span class="block text-gray-500 text-xs">Benefit FTE</span><span class="font-bold text-lg" id="rptBenefit">1.14</span></div>
-                <div><span class="block text-gray-500 text-xs">ชม.ทำงาน/วัน</span><span class="font-bold text-lg" id="rptHours">7</span></div>
-                <div><span class="block text-gray-500 text-xs">Staffing %</span><span class="font-bold text-lg" id="rptProd">70%</span></div>
-                <div><span class="block text-gray-500 text-xs">Productivity จริง</span><span class="font-bold text-lg" id="rptRealProd">-</span></div>
-                <div><span class="block text-gray-500 text-xs">โหมด</span><span class="font-bold text-lg" id="rptMode">-</span></div>
-            </div>
-        </div>
-
-        <div class="mb-6">
-            <h3 class="font-bold border-b border-gray-400 mb-2">2. ผลลัพธ์การคำนวณ (Results)</h3>
-            <div class="grid grid-cols-2 gap-6">
-                <div class="border border-gray-300 p-4 rounded text-center">
-                    <p class="text-gray-500 text-sm mb-1">ความต้องการ (Full Requirement)</p>
-                    <p class="text-3xl font-bold" id="rptFTE">0.00</p>
-                </div>
-                <div class="border border-gray-300 p-4 rounded text-center bg-gray-50">
-                    <p class="text-gray-500 text-sm mb-1">จำนวนคน (Headcount) ที่ <span id="rptPctDisplay">70%</span></p>
-                    <p class="text-4xl font-bold text-black" id="rptHeadcount">0.00</p>
-                    <p class="text-xs text-gray-500 mt-1">คน</p>
-                </div>
-            </div>
-        </div>
-        
-        <div class="mb-6">
-             <h3 class="font-bold border-b border-gray-400 mb-2">3. การเปรียบเทียบ (Gap Analysis)</h3>
-             <div class="border border-gray-300 p-4 rounded bg-gray-50 flex justify-between">
-                 <div>
-                     <p>จำนวนคนที่มีอยู่จริง: <strong id="rptCurrent">0</strong></p>
-                     <p>จำนวนคนที่ต้องการ: <strong id="rptRequired">0</strong></p>
-                 </div>
-                 <div class="text-right">
-                     <p>ผลต่าง (Gap):</p>
-                     <p class="text-2xl font-bold" id="rptGap">-</p>
-                 </div>
-             </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-10 mt-12 pt-8">
-            <div class="text-center">
-                <div class="border-b border-black w-3/4 mx-auto mb-2"></div>
-                <p class="text-sm">ผู้จัดทำ/คำนวณ</p>
-            </div>
-            <div class="text-center">
-                <div class="border-b border-black w-3/4 mx-auto mb-2"></div>
-                <p class="text-sm">หัวหน้าหอผู้ป่วย/ผู้ตรวจสอบ</p>
-            </div>
-        </div>
-    </div>
-    
-    <dialog id="settingsDialog" aria-labelledby="settingsTitle">
-        <div class="bg-blue-600 text-white px-4 py-3 flex justify-between items-center">
-            <h2 id="settingsTitle" class="font-bold text-lg">ตั้งค่า</h2>
-            <button type="button" onclick="closeSettings()" aria-label="ปิดหน้าต่างตั้งค่า" class="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-blue-700">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </button>
-        </div>
-        <div class="p-4 space-y-5 text-gray-700">
-            <section>
-                <h3 class="font-bold mb-1">ติดตั้งแอป</h3>
-                <p class="text-sm" id="installStatus"></p>
-                <ol class="hidden list-decimal pl-5 mt-2 space-y-1 text-sm" id="installSteps"></ol>
-                <button type="button" id="installBtn" onclick="installApp()" class="hidden mt-3 w-full min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg px-4 py-2">ติดตั้งแอปในเครื่องนี้</button>
-            </section>
-            <section class="border-t border-gray-200 pt-4">
-                <h3 class="font-bold mb-1">สำรองและย้ายข้อมูล</h3>
-                <p class="text-sm" id="backupInfo"></p>
-                <div class="grid grid-cols-2 gap-2 mt-3">
-                    <button type="button" id="exportBtn" onclick="exportBackup()" class="min-h-[44px] bg-green-700 hover:bg-green-800 disabled:bg-gray-300 text-white font-semibold rounded-lg px-3 py-2">สำรองข้อมูล</button>
-                    <button type="button" id="importBtn" onclick="document.getElementById('importFile').click()" class="min-h-[44px] border border-gray-300 hover:bg-gray-50 font-semibold rounded-lg px-3 py-2">นำเข้าข้อมูล</button>
-                </div>
-                <input type="file" id="importFile" accept=".json,application/json" class="hidden" onchange="readBackup(this)">
-                <div class="hidden mt-3 p-3 bg-yellow-50 border border-yellow-300 rounded-lg text-sm" id="importPanel">
-                    <p id="importSummary"></p>
-                    <div class="grid gap-2 mt-3">
-                        <button type="button" id="importReplaceBtn" onclick="applyBackup(true)" class="min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg px-3 py-2"></button>
-                        <button type="button" id="importNewBtn" onclick="applyBackup(false)" class="min-h-[44px] border border-blue-600 text-blue-700 font-semibold rounded-lg px-3 py-2">นำเข้าเฉพาะรหัสที่ยังไม่มี</button>
-                        <button type="button" onclick="cancelImport()" class="min-h-[44px] font-semibold">ยกเลิก</button>
-                    </div>
-                </div>
-                <p class="text-sm font-semibold mt-2" id="backupMsg" role="status"></p>
-            </section>
-            <section class="border-t border-gray-200 pt-4">
-                <h3 class="font-bold mb-1">ใช้งานออฟไลน์</h3>
-                <p class="text-sm" id="offlineStatus">กำลังตรวจสอบ...</p>
-            </section>
-            <section class="border-t border-gray-200 pt-4">
-                <h3 class="font-bold mb-1">เวอร์ชัน</h3>
-                <p class="text-sm">เวอร์ชันที่ใช้อยู่: <span id="appVersion"></span></p>
-                <button type="button" id="updateBtn" onclick="updateApp()" class="mt-3 w-full min-h-[44px] border border-gray-300 hover:bg-gray-50 font-semibold rounded-lg px-4 py-2">โหลดเวอร์ชันล่าสุด</button>
-            </section>
-        </div>
-    </dialog>
-
-    <div id="dailyModal" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden z-50 flex items-center justify-center p-4 backdrop-blur-sm transition-opacity duration-300">
-        <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto transform scale-100 transition-transform duration-300">
-            
-            <div class="bg-orange-500 p-4 flex justify-between items-center sticky top-0 z-10">
-                <h3 class="text-white font-bold text-lg flex items-center">
-                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    คำนวณจัดเวรประจำวัน (Daily Staffing)
-                </h3>
-                <button onclick="closeDailyModal()" class="text-white hover:bg-orange-600 rounded-full p-1 transition">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
-            </div>
-
-            <div class="p-6 space-y-6">
-                <div class="bg-orange-50 p-3 rounded-lg border border-orange-100 text-sm text-orange-800">
-                    💡 <strong>โหมดรายวัน:</strong> ข้อมูลในหน้านี้จะแยกอิสระจากหน้าหลัก คุณสามารถปรับเปลี่ยนจำนวนผู้ป่วยได้ตามหน้างานจริงวันนี้
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1">ผู้ป่วยวันนี้ (Census)</label>
-                        <input type="number" id="d_census" class="w-full p-2 border border-gray-300 rounded text-center font-bold text-xl text-blue-600" readonly>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1">ภาระงานรวม (Total Hours)</label>
-                        <input type="number" id="d_total_hours" class="w-full p-2 border border-gray-300 rounded text-center font-bold text-xl text-gray-600 bg-gray-50" readonly>
-                    </div>
-                </div>
-
-                <div class="border rounded-lg overflow-hidden">
-                    <table class="w-full text-sm">
-                        <thead class="bg-gray-100 text-gray-700">
-                            <tr>
-                                <th class="py-2 px-3 text-left">ประเภท</th>
-                                <th class="py-2 px-3 text-center w-24">จำนวนคน</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-100">
-                            <tr>
-                                <td class="p-2">5. Intensive (12.0)</td>
-                                <td class="p-1"><input type="number" id="d_pt_5" oninput="calcDaily()" class="w-full border rounded text-center p-1 font-bold text-orange-600"></td>
-                            </tr>
-                            <tr>
-                                <td class="p-2">4. Mod. Intensive (7.5)</td>
-                                <td class="p-1"><input type="number" id="d_pt_4" oninput="calcDaily()" class="w-full border rounded text-center p-1 font-bold text-orange-600"></td>
-                            </tr>
-                            <tr>
-                                <td class="p-2">3. Intermediate (5.5)</td>
-                                <td class="p-1"><input type="number" id="d_pt_3" oninput="calcDaily()" class="w-full border rounded text-center p-1 font-bold text-orange-600"></td>
-                            </tr>
-                            <tr>
-                                <td class="p-2">2. Minimal (3.5)</td>
-                                <td class="p-1"><input type="number" id="d_pt_2" oninput="calcDaily()" class="w-full border rounded text-center p-1 font-bold text-orange-600"></td>
-                            </tr>
-                            <tr>
-                                <td class="p-2">1. Self Care (1.5)</td>
-                                <td class="p-1"><input type="number" id="d_pt_1" oninput="calcDaily()" class="w-full border rounded text-center p-1 font-bold text-orange-600"></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div class="flex items-center justify-between bg-gray-100 p-3 rounded-lg border border-gray-200">
-                    <label class="text-sm font-bold text-gray-700">สัดส่วนคนที่จัดได้ (Staffing %):</label>
-                    <select id="d_staffPercentage" onchange="calcDaily()" class="bg-white border border-gray-300 text-gray-700 text-sm rounded-md focus:ring-blue-500 focus:border-blue-500 block p-2 w-48 font-bold">
-                        <option value="1">100% (เต็มกรอบ)</option>
-                        <option value="0.95">95%</option>
-                        <option value="0.9">90%</option>
-                        <option value="0.85">85%</option>
-                        <option value="0.8">80%</option>
-                        <option value="0.75">75%</option>
-                        <option value="0.7">70%</option>
-                        <option value="0.6">60%</option>
-                    </select>
-                </div>
-                
-                <div class="bg-gray-800 text-white rounded-xl p-5 text-center relative overflow-hidden shadow-inner">
-                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-green-400 to-blue-500"></div>
-                    <p class="text-gray-400 text-xs uppercase tracking-widest mb-2">ความต้องการพยาบาล (24 ชม.)</p>
-                    
-                    <div class="flex justify-center items-end gap-2">
-                        <span id="d_staff_result" class="text-5xl font-bold text-green-400">0.0</span>
-                        <span class="text-lg text-gray-400 mb-2">คน</span>
-                    </div>
-
-                    <div class="mt-3 pt-3 border-t border-gray-700">
-                        <p class="text-xs text-gray-400 font-mono" id="d_formula_explain">
-                            ( ... )
-                        </p>
-                    </div>
-                </div>
-
-                <div class="flex justify-between items-end mb-2 mt-4">
-                    <h4 class="text-sm font-bold text-gray-700">จัดสรรเวร (Shift Distribution)</h4>
-                    <div class="text-xs px-2 py-1 rounded border bg-white" id="d_total_pct_box">
-                        รวม: <span id="d_total_pct_val" class="font-bold">100</span>%
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 gap-3 text-center">
-                    <div class="bg-blue-50 p-2 rounded border border-blue-200 shadow-sm">
-                        <label class="text-[10px] text-blue-800 font-bold block mb-1">เวรเช้า (%)</label>
-                        <input type="number" id="d_pct_m" oninput="calcDaily()" class="w-full text-center border border-blue-300 rounded text-sm font-bold text-blue-700 mb-2 focus:ring-1 focus:ring-blue-500" placeholder="40">
-                        <p id="d_shift_m" class="text-2xl font-bold text-blue-600">0</p>
-                        <p class="text-[10px] text-gray-400">คน</p>
-                    </div>
-
-                    <div class="bg-orange-50 p-2 rounded border border-orange-200 shadow-sm">
-                        <label class="text-[10px] text-orange-800 font-bold block mb-1">เวรบ่าย (%)</label>
-                        <input type="number" id="d_pct_a" oninput="calcDaily()" class="w-full text-center border border-orange-300 rounded text-sm font-bold text-orange-700 mb-2 focus:ring-1 focus:ring-orange-500" placeholder="30">
-                        <p id="d_shift_a" class="text-2xl font-bold text-orange-600">0</p>
-                        <p class="text-[10px] text-gray-400">คน</p>
-                    </div>
-
-                    <div class="bg-indigo-50 p-2 rounded border border-indigo-200 shadow-sm">
-                        <label class="text-[10px] text-indigo-800 font-bold block mb-1">เวรดึก (%)</label>
-                        <input type="number" id="d_pct_n" oninput="calcDaily()" class="w-full text-center border border-indigo-300 rounded text-sm font-bold text-indigo-700 mb-2 focus:ring-1 focus:ring-indigo-500" placeholder="30">
-                        <p id="d_shift_n" class="text-2xl font-bold text-indigo-600">0</p>
-                        <p class="text-[10px] text-gray-400">คน</p>
-                    </div>
-                </div>
-                
-            </div>
-            
-            <div class="bg-gray-50 p-4 flex justify-end gap-2 border-t">
-                <button onclick="closeDailyModal()" class="px-4 py-2 bg-gray-300 hover:bg-gray-400 rounded text-gray-800 font-bold transition">ปิดหน้าต่าง</button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js')
-            .then(reg => console.log('Service Worker Registered!', reg))
-            .catch(err => console.log('Service Worker registration failed: ', err));
+      function fillWards(keep) { // รายการประเภทหอเปลี่ยนตามระดับโรงพยาบาล
+        const lv = $('level').value;
+        ['wardKind', 'wardKind2'].forEach(id => {
+          $(id).replaceChildren(new Option('เลือกประเภทหอผู้ป่วย', ''), ...Object.keys(WARDS).filter(k => wardOf(lv + '_' + k)).map(k => {
+            const w = wardOf(lv + '_' + k);
+            return new Option(id === 'wardKind2' ? `${w.name} - ${w.hours ? w.hours + ' ' + w.unit : 'ไม่กำหนดเป็นชั่วโมง'}` : w.name, k);
+          }));
+          $(id).value = keep || '';
+          if ($(id).selectedIndex < 0) $(id).value = '';
         });
       }
 
+      // ---------- ข้อมูลในหน้า ----------
+      const FIELDS = ['hospital', 'unitName', 'adc', 'nhppd', 'constant', 'benefit', 'workHours', 'staffPercentage', 'currentStaff', 'dutyStaff'];
+      const blank = () => ({ adc: '', constant: '1.4', benefit: '1.14', workHours: '7', staffPercentage: '0.7', method: 'class', wardType: 't_', shiftPreset: 'ipd', shiftPlan: { morning: 40, afternoon: 30, night: 30 } });
+      let currentKey = '', dirty = false, myChart = null;
+
+      function collect() {
+        const d = {};
+        FIELDS.forEach(k => { d[k] = $(k).value.trim(); });
+        d.code = $('unitCode').value.trim();
+        d.unitCode = d.code || [d.hospital, d.unitName].filter(Boolean).join(' '); // รหัสที่ใช้จัดเก็บ
+        d.method = $('method').value;
+        d.wardType = $('level').value + '_' + $('wardKind').value;
+        d.nhppdTable = {};
+        d.daily = { pct: $('d_pct').value };
+        WARSTLER.forEach(([i, , h]) => {
+          d.nhppdTable['pt_' + i] = $('pt_' + i).value; d.nhppdTable['hr_' + i] = String(h);
+          d.daily['pt_' + i] = $('d_pt_' + i).value;
+        });
+        d.shiftPreset = $('shiftPreset').value;
+        d.shiftPlan = { morning: $('pctMorning').value, afternoon: $('pctAfternoon').value, night: $('pctNight').value };
+        d.shiftPatients = { m: $('sp_m').value, a: $('sp_a').value, n: $('sp_n').value };
+        return d;
+      }
+
+      function apply(src) {
+        const d = { ...blank(), ...src };
+        const [lv, kind] = String(d.wardType || '').split('_');
+        // ข้อมูลเวอร์ชันก่อน 6 ไม่มี method และอาจบันทึกจากโหมดรายวัน
+        if (!src.method && src.unitCode) {
+          const w = wardOf(d.wardType), t = d.nhppdTable || {};
+          const sum = WARSTLER.reduce((s, [i]) => s + num(t['pt_' + i]), 0);
+          const sumH = WARSTLER.reduce((s, [i, , h]) => s + num(t['pt_' + i]) * h, 0);
+          const fromTable = sum > 0 && num(d.adc) > 0 && Math.abs(sumH / num(d.adc) - num(d.nhppd)) < 0.006;
+          d.method = w && w.hours === num(d.nhppd) ? 'tnmc' : fromTable || !num(d.nhppd) ? 'class' : 'manual';
+          const daily = d.mode === 'daily' || (num(d.constant) === 1 && num(d.benefit) === 1);
+          if (daily) { d.dutyStaff = d.currentStaff; d.currentStaff = ''; }
+          if (num(d.constant) === 1 && num(d.benefit) === 1) { d.constant = '1.4'; d.benefit = '1.14'; }
+        }
+        // ค่า NHPPD ที่เคยกรอกเอง แสดงตัวเลือกนี้เฉพาะข้อมูลเดิม
+        $('method').querySelector('[value=manual]')?.remove();
+        if (d.method === 'manual') $('method').append(new Option('กรอกเอง (ข้อมูลเดิม)', 'manual'));
+        FIELDS.forEach(k => { $(k).value = d[k] ?? ''; });
+        if (!$('staffPercentage').value) $('staffPercentage').value = '0.7';
+        $('unitCode').value = d.code ?? (src.unitCode || '');
+        $('level').value = lv === 's' ? 's' : 't';
+        fillWards(kind);
+        $('method').value = d.method;
+        WARSTLER.forEach(([i]) => { $('pt_' + i).value = d.nhppdTable?.['pt_' + i] || 0; $('d_pt_' + i).value = d.daily?.['pt_' + i] || 0; });
+        $('d_pct').value = d.daily?.pct || '1';
+        $('pctMorning').value = d.shiftPlan?.morning ?? 40; $('pctAfternoon').value = d.shiftPlan?.afternoon ?? 30; $('pctNight').value = d.shiftPlan?.night ?? 30;
+        SHIFTS.forEach(([k]) => { $('sp_' + k).value = d.shiftPatients?.[k] ?? ''; });
+        syncPreset();
+      }
+
+      function syncPreset() {
+        const now = SHIFTS.map(s => num($(s[3]).value));
+        $('shiftPreset').value = Object.keys(SHIFT_PRESETS).find(k => SHIFT_PRESETS[k].every((v, i) => v === now[i])) || 'custom';
+      }
+      function setPreset(k) {
+        const p = SHIFT_PRESETS[k];
+        if (p) SHIFTS.forEach((s, i) => { $(s[3]).value = p[i]; });
+        $('shiftPreset').value = k;
+      }
+
+      // ---------- คำนวณ (ไม่ยุ่งกับหน้าจอ) ----------
+      function tableTotals(t) {
+        return WARSTLER.reduce((s, [i, , h]) => ({ pts: s.pts + num(t?.['pt_' + i]), hours: s.hours + num(t?.['pt_' + i]) * h }), { pts: 0, hours: 0 });
+      }
+      // RN ขั้นต่ำต่อเวร = ผู้ป่วยในเวร × RN ÷ ผู้ป่วย ปัดขึ้น
+      function councilShifts(ward, patients, pcts, override) {
+        return SHIFTS.map(([k], i) => {
+          const auto = !ward || ward.count === 'room' ? null : ward.count === 'flow' ? patients * pcts[i] / 100 : patients;
+          const typed = override?.[k] !== undefined && override[k] !== '';
+          const pt = typed ? num(override[k]) : auto;
+          return { auto, pt, rn: ward && pt !== null ? Math.ceil(pt * ward.rn / ward.pt - 1e-9) : null };
+        });
+      }
+
+      function compute(d) {
+        const r = { ward: wardOf(d.wardType), adc: num(d.adc), c: num(d.constant), b: num(d.benefit), w: num(d.workHours), pct: num(d.staffPercentage) };
+        r.table = tableTotals(d.nhppdTable);
+        r.nh = d.method === 'tnmc' ? (r.ward?.hours ?? null) : d.method === 'manual' ? num(d.nhppd) : r.adc > 0 ? Number(f2(r.table.hours / r.adc)) : 0;
+        r.ok = r.nh !== null && r.w > 0 && r.c > 0 && r.b > 0;
+        if (r.ok) {
+          r.load = r.adc * r.nh;
+          r.fte = r.load * r.c * r.b / r.w;       // ขั้นที่ 4
+          r.full = r.fte * 2368 / 2080;           // ขั้นที่ 5
+          r.head = r.full * r.pct;
+          if (d.currentStaff !== '') r.gap = num(d.currentStaff) - r.head;
+          if (num(d.dutyStaff) > 0 && r.load > 0) r.prod = Math.round(r.load / (num(d.dutyStaff) * r.w) * 100);
+        }
+        r.pcts = [d.shiftPlan.morning, d.shiftPlan.afternoon, d.shiftPlan.night].map(num);
+        r.pctSum = r.pcts.reduce((a, x) => a + x, 0);
+        r.all = r.ok ? r.pcts.map(p => Math.round(r.head * p / 100)) : null;
+        r.council = councilShifts(r.ward, r.adc, r.pcts, d.shiftPatients);
+        r.rnReady = !!r.ward && r.council.every(x => x.rn !== null);
+        if (r.rnReady) {
+          r.rnDay = r.council.reduce((s, x) => s + x.rn, 0);
+          r.rnAll = r.rnDay * r.c * r.b; // คนทั้งหน่วยงานที่ต้องมีเพื่อให้ครบทุกเวรเมื่อมีวันหยุดและวันลา
+        }
+        return r;
+      }
+      const gapText = r => r.gap === undefined ? null : r.gap < -0.1 ? `ขาด ${f2(-r.gap)} คน` : r.gap > 0.1 ? `เกิน ${f2(r.gap)} คน` : 'พอดีตามที่คำนวณ';
+      const prodText = p => p > 110 ? 'คนน้อยเกินไป (> 110%)' : p >= 90 ? 'คนเหมาะสมกับงาน (90–110%)' : 'คนเกินงาน (< 90%)';
+      const METHOD_NAME = { class: 'จำแนกประเภทผู้ป่วย (Warstler, 1970)', tnmc: 'เกณฑ์ขั้นต่ำสภาการพยาบาล (2548)', manual: 'กรอกเอง (ข้อมูลเดิม)' };
+
+      // ---------- แสดงผล ----------
+      function shiftBox(name, time, value, unit, extra) {
+        return el('div', {}, el('div', { className: 'nm', textContent: name }), el('div', { className: 'n' }, String(value), ' ', el('small', { textContent: unit })), el('div', { className: 'tm', textContent: time }), ...(extra ? [el('div', { className: 'tm', textContent: extra })] : []));
+      }
+      const show = (id, text) => { $(id).hidden = !text; $(id).textContent = text || ''; };
+
+      function render() {
+        const d = collect(), r = compute(d), w = r.ward, dash = '–';
+        // ขั้นที่ 2
+        $('boxClass').hidden = d.method !== 'class';
+        $('boxTnmc').hidden = d.method !== 'tnmc';
+        WARSTLER.forEach(([i, , h]) => { $('sum_' + i).textContent = (num(d.nhppdTable['pt_' + i]) * h).toFixed(1); });
+        $('sumPt').textContent = +r.table.pts.toFixed(2); $('sumHr').textContent = r.table.hours.toFixed(1);
+        show('adcWarning', d.method === 'class' && r.table.pts > 0 && Math.abs(r.table.pts - r.adc) > 0.05 ? `จำแนกไว้ ${+r.table.pts.toFixed(2)} คน แต่ ADC คือ ${r.adc} คน ตรวจจำนวนให้ตรงกันก่อนใช้ผล` : '');
+        $('tnmcHours').textContent = w?.hours ? `${w.hours} ${w.unit}` : '';
+        $('tnmcNote').textContent = !w ? 'เลือกประเภทหอผู้ป่วยเพื่อใช้ชั่วโมงการพยาบาลขั้นต่ำ' : !w.hours ? 'เกณฑ์ไม่ได้กำหนดชั่วโมงสำหรับหน่วยงานนี้ ให้ใช้วิธีจำแนกประเภทผู้ป่วย'
+          : w.kind === 'sp' ? `RN : ผู้ป่วย = ${w.ratio} ให้กรอก ADC เป็นจำนวนราย/วัน ถ้าเปิดเฉพาะวันทำการ ให้ปรับค่าคงที่เป็น 1` : `ระดับ${w.level} RN : ผู้ป่วย = ${w.ratio}`;
+        // ขั้นที่ 3
+        $('nhppd').readOnly = d.method !== 'manual';
+        if (d.method !== 'manual') $('nhppd').value = r.nh === null ? '' : f2(r.nh);
+        $('nhSrc').textContent = d.method === 'tnmc' ? 'เกณฑ์สภาการพยาบาล' : d.method === 'manual' ? 'กรอกเอง' : 'จากขั้นที่ 2';
+        show('paramWarning', r.w > 0 && r.c > 0 && r.b > 0 ? '' : 'ค่าคงที่ Benefit FTE และชั่วโมงทำงาน ต้องมากกว่า 0');
+        // ผล
+        const put = (id, v, unit = '') => { $(id).textContent = r.ok ? v + unit : dash; };
+        put('rHead', r.ok && f2(r.head)); put('mHead', r.ok && f2(r.head)); put('rLoad', r.ok && r.load.toFixed(1), ' ชม.');
+        put('rFte', r.ok && f2(r.fte), ' FTE'); put('rFull', r.ok && f2(r.full), ' คน');
+        $('rVia1').textContent = `× ${r.c} × ${r.b} ÷ ${r.w}`;
+        $('mL').textContent = `ต้องมีทั้งหน่วยงาน ที่ ${Math.round(r.pct * 100)}%`;
+        const gt = r.ok && r.adc > 0 ? gapText(r) : null;
+        $('gapV').textContent = gt || dash; $('gapV').className = 'v ' + (gt ? r.gap < -0.1 ? 'bad' : 'good' : '');
+        $('gapS').textContent = gt ? `จากที่ต้องมี ${f2(r.head)} คน` : 'กรอกจำนวนคนทั้งหน่วยงาน';
+        const p = r.prod;
+        $('prodV').textContent = p === undefined ? dash : `Productivity ${p}%`;
+        $('prodV').className = 'v ' + (p === undefined ? '' : p > 110 ? 'bad' : p >= 90 ? 'good' : 'over');
+        $('prodS').textContent = p === undefined ? 'กรอกจำนวนคนที่ขึ้นเวรจริง' : prodText(p);
+        $('gauge').hidden = p === undefined; $('pin').style.left = Math.min(100, Math.max(0, (p || 0) - 50)) + '%';
+        // ส่วนที่ 3
+        $('cSub').textContent = w ? `${w.name} ระดับ${w.level} RN : ผู้ป่วย = ${w.ratio}` : 'เลือกประเภทหอผู้ป่วยในส่วนที่ 1 เพื่อใช้สัดส่วน RN : ผู้ป่วย';
+        $('cShifts').replaceChildren(...SHIFTS.map(([, name, time], i) => shiftBox(name, time, r.council[i].rn ?? dash, 'คน', r.council[i].pt === null ? '' : `ผู้ป่วย ${+r.council[i].pt.toFixed(1)} คน`)));
+        $('ptHead').textContent = w?.count === 'room' ? 'รายที่ดูแลพร้อมกัน' : 'ผู้ป่วยในเวร';
+        $('cNote').replaceChildren();
+        if (w?.count === 'room' && !r.rnReady) $('cNote').append(el('p', { className: 'note', textContent: 'หน่วยงานนี้ให้กรอกจำนวนรายที่ดูแลพร้อมกันของแต่ละเวรในตารางด้านล่าง (เวรที่ไม่เปิดใส่ 0)' }));
+        if (r.rnReady && r.rnDay > 0) {
+          $('cNote').append(el('p', { textContent: `รวม RN ขึ้นเวร ${r.rnDay} คนต่อวัน เมื่อคิดวันหยุดและวันลา ต้องมี RN ทั้งหน่วยงานอย่างน้อย ${f2(r.rnAll)} คน (${r.rnDay} × ${r.c} × ${r.b})` }));
+          if (r.ok && r.head < r.rnAll - 0.005) $('cNote').append(el('p', { className: 'note', style: 'margin-top:10px', textContent: `จำนวนคนจากส่วนที่ 2 (${f2(r.head)} คน) น้อยกว่านี้ จึงจัด RN ให้ครบขั้นต่ำทุกเวรไม่ได้` }));
+        }
+        SHIFTS.forEach(([k], i) => {
+          $('sp_' + k).placeholder = r.council[i].auto === null ? 'ระบุ' : +r.council[i].auto.toFixed(1);
+          $('rn_' + k).textContent = r.council[i].rn ?? dash;
+          $('all_' + k).textContent = r.all ? r.all[i] : dash;
+        });
+        $('shRn').textContent = r.rnReady ? r.rnDay : dash; $('shPct').textContent = +r.pctSum.toFixed(2);
+        $('shAll').textContent = r.all ? r.all.reduce((a, x) => a + x, 0) : dash;
+        $('pctWarning').hidden = Math.abs(r.pctSum - 100) < 0.01;
+        renderDaily(d, r);
+        return d;
+      }
+
+      function renderDaily(d, r) {
+        const t = tableTotals(d.daily), pct = num(d.daily.pct) || 1, need = r.w > 0 ? t.hours / r.w * pct : null;
+        $('dWho').textContent = [d.hospital, d.unitName, new Date().toLocaleDateString('th-TH', { dateStyle: 'full' })].filter(Boolean).join(' ');
+        $('dPt').textContent = +t.pts.toFixed(2);
+        $('dVia').textContent = `${t.hours.toFixed(1)} ชม. ÷ ${r.w} ชม. ต่อคน × ${Math.round(pct * 100)}%`;
+        $('dNeed').textContent = need === null ? '–' : f2(need);
+        const c = r.ward && r.ward.count !== 'room' ? councilShifts(r.ward, t.pts, r.pcts) : null;
+        $('dShifts').replaceChildren(...SHIFTS.map(([, name, time], i) => shiftBox(name, time, need === null ? '–' : Math.round(need * r.pcts[i] / 100), 'คน', c ? `RN ขั้นต่ำ ${c[i].rn} คน` : '')));
+        $('dNote').textContent = `แบ่งตามภาระงาน ${r.pcts.join(' / ')} (ปรับได้ในส่วนที่ 3 ของแผนรายปี)` + (c ? ` ส่วน RN ขั้นต่ำมาจากสัดส่วน ${r.ward.ratio} ของสภาการพยาบาล ถ้าจำนวนที่แบ่งได้น้อยกว่า ให้ยึดขั้นต่ำ` : '');
+      }
+
+      function copyToDaily() {
+        WARSTLER.forEach(([i]) => { $('d_pt_' + i).value = $('pt_' + i).value; });
+        changed();
+      }
+
+      // ---------- บันทึก เปิด ลบ ----------
+      const DRAFT = 'nwfc_draft';
+      let draftTimer;
+      function changed() {
+        dirty = true;
+        const d = render();
+        setState();
+        clearTimeout(draftTimer);
+        draftTimer = setTimeout(() => { try { localStorage.setItem(DRAFT, JSON.stringify({ key: currentKey, d })); } catch (err) { /* ไม่มีที่เก็บ: ใช้งานต่อได้ */ } }, 300);
+      }
+      function setState(at) {
+        $('saveState').textContent = dirty ? 'มีการแก้ไขที่ยังไม่ได้บันทึก' : at ? 'บันทึกล่าสุด ' + new Date(at).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) : currentKey ? 'เปิดจากข้อมูลที่บันทึกไว้' : 'ยังไม่ได้บันทึก';
+      }
+      let toastTimer;
+      function toast(text) { show('toast', text); clearTimeout(toastTimer); toastTimer = setTimeout(() => show('toast', ''), 3500); }
+
+      function saveUnit() {
+        const d = collect(), r = compute(d);
+        if (!d.unitCode) { location.hash = '#annual'; showPage(); $('unitName').focus(); toast('กรอกชื่อหอผู้ป่วยก่อนบันทึก'); return; }
+        if (!r.ok) { toast('ผลยังคำนวณไม่ได้ ตรวจค่าในส่วนที่ 2 ก่อนบันทึก'); return; }
+        const key = d.unitCode;
+        if (key !== currentKey && localStorage.getItem(UNIT_KEY + key) && !confirm(`มีข้อมูล "${key}" บันทึกไว้แล้ว ต้องการแทนที่หรือไม่?`)) return;
+        d.savedAt = Date.now();
+        const history = parseOr(localStorage.getItem(HIST_KEY + key), []);
+        history.push({ date: new Date().toLocaleDateString('th-TH'), timestamp: d.savedAt, mode: 'annual', adc: r.adc, headcount: Number(f2(r.head)) });
+        try {
+          localStorage.setItem(UNIT_KEY + key, JSON.stringify(d));
+          localStorage.setItem(HIST_KEY + key, JSON.stringify(history.slice(-12)));
+        } catch (err) { toast('บันทึกไม่สำเร็จ พื้นที่เก็บข้อมูลของเบราว์เซอร์ไม่พอหรือถูกปิดไว้'); return; }
+        currentKey = key; dirty = false; clearTimeout(draftTimer); localStorage.removeItem(DRAFT);
+        setState(d.savedAt); drawTrend(); toast('บันทึกแล้ว');
+      }
+
+      function loadUnit(key) {
+        const d = parseOr(localStorage.getItem(UNIT_KEY + key), null);
+        if (!d) { toast('ไม่พบข้อมูลหน่วยงานนี้'); return; }
+        apply({ ...d, unitCode: key }); currentKey = key; dirty = false; clearTimeout(draftTimer); localStorage.removeItem(DRAFT);
+        render(); setState(d.savedAt); drawTrend(); $('unitsDialog').close(); toast('เปิดข้อมูลแล้ว');
+      }
+      const okToLeave = () => !dirty || confirm('มีการแก้ไขที่ยังไม่ได้บันทึก ต้องการทิ้งและทำต่อหรือไม่?');
+      function newUnit() {
+        if (!okToLeave()) return;
+        const hospital = $('hospital').value, level = $('level').value; // โรงพยาบาลเดิม ไม่ต้องกรอกซ้ำ
+        apply({ hospital, wardType: level + '_' }); currentKey = ''; dirty = false; clearTimeout(draftTimer); localStorage.removeItem(DRAFT);
+        render(); setState(); drawTrend(); $('unitName').focus();
+      }
+      function openUnits() {
+        const list = $('unitsList'), codes = savedCodes();
+        list.replaceChildren(...codes.map(code => {
+          const d = parseOr(localStorage.getItem(UNIT_KEY + code), {}) || {};
+          const open = el('button', { type: 'button', className: 'btn pri', textContent: 'เปิด', onclick: () => { if (okToLeave()) loadUnit(code); } });
+          const del = el('button', { type: 'button', className: 'btn', textContent: 'ลบ', onclick: () => deleteUnit(code) });
+          return el('div', { className: 'urow' }, el('div', { className: 'nm' }, el('b', { textContent: d.unitName || code }), el('span', { textContent: [d.hospital, d.unitName && (d.code ?? code) ? 'รหัส ' + (d.code || code) : ''].filter(Boolean).join(' ') })), open, del);
+        }));
+        if (!codes.length) list.append(el('p', { className: 'dsec', textContent: 'ยังไม่มีหน่วยงานที่บันทึกไว้ในเครื่องนี้ กรอกข้อมูลแล้วกดบันทึก หรือนำเข้าไฟล์สำรองจากตั้งค่า' }));
+        if (!$('unitsDialog').open) $('unitsDialog').showModal();
+      }
+      function deleteUnit(code) {
+        if (!confirm(`ลบข้อมูลและประวัติของ "${code}" ออกจากเครื่องนี้หรือไม่? ลบแล้วกู้คืนไม่ได้`)) return;
+        localStorage.removeItem(UNIT_KEY + code); localStorage.removeItem(HIST_KEY + code);
+        if (code === currentKey) { currentKey = ''; dirty = true; setState(); drawTrend(); }
+        openUnits();
+      }
+
+      // ---------- แนวโน้ม ----------
+      function drawTrend() {
+        if (myChart) { myChart.destroy(); myChart = null; }
+        const h = currentKey ? parseOr(localStorage.getItem(HIST_KEY + currentKey), []) : [];
+        $('trendEmpty').hidden = h.length > 0; $('trendBox').hidden = $('clearHist').hidden = !h.length;
+        if (!h.length || !$('trend').open || !window.Chart) return;
+        const line = (label, data, color, yAxisID) => ({ label, data, borderColor: color, backgroundColor: color, yAxisID, tension: 0.2 });
+        myChart = new Chart($('trendChart'), {
+          type: 'line',
+          data: { labels: h.map(x => x.date + (x.mode === 'daily' ? ' (รายวัน)' : '')), datasets: [line('ผู้ป่วยเฉลี่ย (ADC)', h.map(x => x.adc), '#C27A12', 'y'), line('คนที่ต้องมี', h.map(x => x.headcount), '#0B5563', 'y1')] },
+          options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: { y: { beginAtZero: true, title: { display: true, text: 'ADC (คน/วัน)' } }, y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'คน' } } } }
+        });
+      }
+      function clearHistory() {
+        if (!currentKey || !confirm('ล้างประวัติกราฟของหน่วยงานนี้หรือไม่? ข้อมูลที่บันทึกยังอยู่')) return;
+        localStorage.removeItem(HIST_KEY + currentKey); drawTrend();
+      }
+
+      // ---------- รายงาน PDF และ Excel (ใช้ข้อมูลชุดเดียวกัน) ----------
+      const CREDITS = ['ผู้ตรวจสอบโปรแกรม : อาจารย์อิชยา สุวรรณกุล', 'พัฒนาโดย พว.วิษณุกรณ์ โอยา (รพ.ชลบุรี)', 'ผลงานลิขสิทธิ์เลขที่ ว1.000136 กรมทรัพย์สินทางปัญญา'];
+      function reportData() {
+        const d = collect(), r = compute(d), w = r.ward;
+        const n2 = x => Number(f2(x)), pct = Math.round(r.pct * 100) + '%';
+        const part2 = [['ผู้ป่วยเฉลี่ยต่อวัน (ADC)', r.adc, 'คน/วัน'], ['วิธีหา NHPPD', METHOD_NAME[d.method], '']];
+        if (d.method === 'class') WARSTLER.forEach(([i, name, h]) => part2.push([`ผู้ป่วยประเภท ${i} ${name} (${h} ชม.)`, num(d.nhppdTable['pt_' + i]), 'คน']));
+        part2.push(['NHPPD', n2(r.nh), 'ชม.'], ['ค่าคงที่ (7 ÷ 5 วัน)', r.c, ''], ['Benefit FTE', r.b, ''], ['ชั่วโมงทำงานต่อวัน', r.w, 'ชม.'],
+          ['FTE = ADC × NHPPD × ค่าคงที่ × Benefit ÷ ชม.ทำงาน', n2(r.fte), 'FTE'], ['คนทั้งหน่วยงานเต็มกรอบ = FTE × 2,368 ÷ 2,080', n2(r.full), 'คน'], [`ต้องมีพยาบาลทั้งหน่วยงาน ที่ ${pct}`, n2(r.head), 'คน', true]);
+        if (r.gap !== undefined) part2.push(['คนทั้งหน่วยงานที่มีอยู่จริง', num(d.currentStaff), 'คน'], ['ผลต่าง', n2(r.gap), gapText(r)]);
+        if (r.prod !== undefined) part2.push(['คนขึ้นเวรเฉลี่ยต่อวัน', num(d.dutyStaff), 'คน'], ['Productivity (%)', r.prod, prodText(r.prod)]);
+        const notes = [];
+        if (r.rnReady) notes.push(`รวม RN ขึ้นเวร ${r.rnDay} คนต่อวัน เมื่อคิดวันหยุดและวันลา ต้องมี RN ทั้งหน่วยงานอย่างน้อย ${f2(r.rnAll)} คน (${r.rnDay} × ${r.c} × ${r.b})`);
+        notes.push('ช่อง "แบ่งคนทั้งหน่วยงาน" ยังไม่หักคนที่หยุดหรือลาในวันนั้น');
+        notes.push('อ้างอิง: Brown (1999); Warstler (1970); กฤษดา แสวงดี (2545); สภาการพยาบาล (2548); อิชยา สุวรรณกุล (2567)');
+        return { d, r, notes, date: new Date().toLocaleDateString('th-TH', { dateStyle: 'long' }),
+          part1: [['โรงพยาบาล', d.hospital || '-'], ['หอผู้ป่วย', d.unitName || '-'], ['รหัสหน่วยงาน', d.code || '-'], ['ระดับโรงพยาบาล', LEVELS[$('level').value]], ['ประเภทหอผู้ป่วย', w ? w.name : '-'], ['RN : ผู้ป่วย (สภาการพยาบาล)', w ? w.ratio : '-']],
+          part2, part3: SHIFTS.map(([, name, time], i) => [name, time, r.council[i].pt === null ? '-' : +r.council[i].pt.toFixed(1), r.council[i].rn ?? '-', r.pcts[i], r.all ? r.all[i] : '-']) };
+      }
+      const HEAD3 = ['เวร', 'เวลา', 'ผู้ป่วยในเวร', 'RN ขั้นต่ำ (สภาการพยาบาล)', 'สัดส่วน (%)', 'แบ่งคนทั้งหน่วยงาน'];
+      const sum3 = r => ['รวม', '', '', r.rnReady ? r.rnDay : '-', +r.pctSum.toFixed(2), r.all ? r.all.reduce((a, x) => a + x, 0) : '-'];
+      const fileName = d => 'NWFC_' + ([d.hospital, d.unitName || d.code].filter(Boolean).join('_') || 'report').replace(/[^\p{L}\p{M}\p{N}._-]+/gu, '_').slice(0, 80);
+
+      function readyToExport(lib) {
+        toggleExport(false);
+        if (!compute(collect()).ok) { toast('ผลยังคำนวณไม่ได้ ตรวจค่าในส่วนที่ 2 ก่อนส่งออก'); return false; }
+        if (!lib) { toast('ตัวสร้างรายงานยังโหลดไม่เสร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่'); return false; }
+        return true;
+      }
+
+      async function generatePDF() {
+        if (!readyToExport(window.html2pdf)) return;
+        const x = reportData(), tr = (cells, tag = 'td', cls = '') => el('tr', { className: cls }, ...cells.map(c => el(tag, { textContent: typeof c === 'number' ? c.toLocaleString('en-US', { maximumFractionDigits: 2 }) : c, className: typeof c === 'number' ? 'n' : '' })));
+        // ในกระดาษรวมผู้ป่วย 5 ประเภทไว้แถวเดียว ให้รายงานจบใน 1 หน้า
+        const types = x.part2.filter(p => p[0].startsWith('ผู้ป่วยประเภท'));
+        const short = x.part2.flatMap(p => !types.includes(p) ? [p] : p === types[0] ? [['ผู้ป่วยประเภท 5 / 4 / 3 / 2 / 1', types.map(t => t[1]).join(' / '), 'คน']] : []);
+        const pairs = []; for (let i = 0; i < x.part1.length; i += 2) pairs.push(el('tr', {}, ...[x.part1[i], x.part1[i + 1]].flatMap(([k, v]) => [el('th', { textContent: k }), el('td', { textContent: v })])));
+        $('report').replaceChildren(
+          el('h1', { textContent: 'รายงานการคำนวณอัตรากำลังพยาบาล' }), el('div', { className: 'sub', textContent: `Nursing Workforce Calculation Report วันที่ ${x.date}` }),
+          el('h2', { textContent: 'ส่วนที่ 1 โรงพยาบาลและหอผู้ป่วย' }), el('table', {}, ...pairs),
+          el('h2', { textContent: 'ส่วนที่ 2 คำนวณอัตรากำลัง' }), el('table', { className: 'p2' }, tr(['รายการ', 'ค่า', 'หน่วย / แปลผล'], 'th'), ...short.map(([a, b, c, key]) => tr([a, b, c], 'td', key ? 'key' : ''))),
+          el('h2', { textContent: 'ส่วนที่ 3 แบ่งเวร เช้า บ่าย ดึก' }), el('table', {}, tr(HEAD3, 'th'), ...x.part3.map(c => tr(c)), tr(sum3(x.r), 'td', 'key')),
+          ...x.notes.map(t => el('p', { className: 'rn', textContent: t })),
+          el('div', { className: 'sign' }, el('div', { textContent: 'ผู้จัดทำ/คำนวณ' }), el('div', { textContent: 'หัวหน้าหอผู้ป่วย/ผู้ตรวจสอบ' })),
+          el('div', { className: 'cr' }, ...CREDITS.map(t => el('div', { textContent: t }))));
+        toast('กำลังสร้าง PDF');
+        try {
+          await document.fonts?.ready;
+          await html2pdf().set({ margin: 10, filename: fileName(x.d) + '.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.sign', '.cr'] } }).from($('report')).save();
+          toast('สร้างรายงาน PDF แล้ว');
+        } catch (err) { console.error(err); toast('สร้าง PDF ไม่สำเร็จ ลองใหม่อีกครั้ง'); }
+      }
+
+      function exportToExcel() {
+        if (!readyToExport(window.XLSX)) return;
+        const x = reportData();
+        const rows = [['รายงานการคำนวณอัตรากำลังพยาบาล'], ['วันที่', x.date], [], ['ส่วนที่ 1 โรงพยาบาลและหอผู้ป่วย'], ...x.part1, [],
+          ['ส่วนที่ 2 คำนวณอัตรากำลัง'], ['รายการ', 'ค่า', 'หน่วย / แปลผล'], ...x.part2.map(p => p.slice(0, 3)), [],
+          ['ส่วนที่ 3 แบ่งเวร เช้า บ่าย ดึก'], HEAD3, ...x.part3, sum3(x.r), [], ...x.notes.map(t => [t]), [], ...CREDITS.map(t => [t])];
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        ws['!cols'] = [48, 34, 26, 26, 14, 22].map(wch => ({ wch }));
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'รายงาน');
+        XLSX.writeFile(wb, fileName(x.d) + '.xlsx');
+        toast('สร้างรายงาน Excel แล้ว');
+      }
+      function toggleExport(open = $('exportMenu').hidden) { $('exportMenu').hidden = !open; $('exportMenuBtn').setAttribute('aria-expanded', open); }
+
+      // ---------- เปลี่ยนหน้า และเริ่มทำงาน ----------
+      function showPage() {
+        const page = { '#daily': 'daily', '#ref': 'ref' }[location.hash] || 'annual';
+        ['annual', 'daily', 'ref'].forEach(p => { $('page-' + p).hidden = p !== page; document.body.classList.toggle(p, p === page); });
+        document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+        $('exportMenuBtn').hidden = page !== 'annual'; $('saveBtn').hidden = page === 'ref';
+        if (page === 'daily' && WARSTLER.every(([i]) => !num($('d_pt_' + i).value)) && WARSTLER.some(([i]) => num($('pt_' + i).value))) copyToDaily();
+        toggleExport(false);
+      }
+
+      function startApp() {
+        buildPage();
+        const restore = () => {
+          const draft = parseOr(localStorage.getItem(DRAFT), null);
+          apply(draft?.d ? { method: 'class', ...draft.d } : {});
+          currentKey = draft?.key || ''; dirty = !!draft?.d;
+          render(); setState(); drawTrend();
+        };
+        restore();
+        $('form').addEventListener('input', e => {
+          const id = e.target.id;
+          if (id === 'level') { fillWards($('wardKind').value); }
+          if (id === 'wardKind' || id === 'wardKind2') {
+            $('wardKind').value = $('wardKind2').value = e.target.value;
+            SHIFTS.forEach(([k]) => { $('sp_' + k).value = ''; });
+            if ($('shiftPreset').value !== 'custom') setPreset(PRESET_OF[e.target.value] || 'ipd');
+          }
+          if (id === 'shiftPreset') setPreset(e.target.value);
+          if (SHIFTS.some(s => s[3] === id)) syncPreset();
+          changed();
+        });
+        $('trend').addEventListener('toggle', drawTrend);
+        window.addEventListener('load', drawTrend);
+        window.addEventListener('hashchange', () => { showPage(); window.scrollTo(0, 0); });
+        // เบราว์เซอร์บางตัวใส่ค่าเก่ากลับในช่องหลังรีเฟรช จึงใช้ค่าที่โปรแกรมเก็บไว้ทับ
+        window.addEventListener('pageshow', e => { if (!e.persisted) { restore(); showPage(); } });
+        document.addEventListener('click', e => { if (!e.target.closest('.acts')) toggleExport(false); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleExport(false); });
+        $('unitsDialog').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+        showPage();
+        if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.log('Service Worker registration failed: ', err)));
+      }
+
       // ---------- ตั้งค่า / ติดตั้งแอป ----------
-      const APP_VERSION = '5 (28 ธ.ค. 2569)'; // แก้พร้อมกับ CACHE_NAME ใน sw.js
+      const APP_VERSION = '6 (28 ธ.ค. 2569)'; // แก้พร้อมกับ CACHE_NAME ใน sw.js
       let deferredPrompt = null;
       let justInstalled = false;
 
@@ -835,14 +879,14 @@
       function renderInstall() {
         const st = installState();
         document.getElementById('installStatus').textContent = st.text;
-        document.getElementById('installBtn').classList.toggle('hidden', !st.button);
+        document.getElementById('installBtn').hidden = !st.button;
         const ol = document.getElementById('installSteps');
         ol.replaceChildren(...(st.steps || []).map(t => {
           const li = document.createElement('li');
           li.textContent = t;
           return li;
         }));
-        ol.classList.toggle('hidden', !st.steps);
+        ol.hidden = !st.steps;
       }
 
       async function installApp() {
@@ -923,7 +967,7 @@
       function cleanUnit(u) {
         const code = typeof u?.code === 'string' ? u.code.trim() : '';
         const d = u?.data;
-        if (!code || code.length > 100 || !d || typeof d !== 'object') return null;
+        if (!code || code.length > 320 || !d || typeof d !== 'object') return null;
         const num = v => (v === '' || v == null || !Number.isFinite(Number(v))) ? '' : String(v);
         const text = v => typeof v === 'string' ? v.slice(0, 300) : '';
         const table = {};
@@ -931,10 +975,16 @@
           table['pt_' + i] = num(d.nhppdTable?.['pt_' + i]);
           table['hr_' + i] = num(d.nhppdTable?.['hr_' + i]);
         }
-        const data = { unitCode: code, unitName: text(d.unitName), wardType: text(d.wardType), nhppdTable: table,
+        const data = { unitCode: code, unitName: text(d.unitName), hospital: text(d.hospital), wardType: text(d.wardType), shiftPreset: text(d.shiftPreset), nhppdTable: table,
           shiftPlan: { morning: num(d.shiftPlan?.morning), afternoon: num(d.shiftPlan?.afternoon), night: num(d.shiftPlan?.night) } };
         ['adc', 'nhppd', 'constant', 'benefit', 'workHours', 'staffPercentage', 'currentStaff', 'dutyStaff'].forEach(k => { data[k] = num(d[k]); });
         if (d.mode === 'daily' || d.mode === 'annual') data.mode = d.mode;
+        if (['class', 'tnmc', 'manual'].includes(d.method)) data.method = d.method;
+        if (typeof d.code === 'string') data.code = d.code.slice(0, 60);
+        if (d.savedAt) data.savedAt = Number(d.savedAt) || 0;
+        const nums = (o, keys) => Object.fromEntries(keys.map(k => [k, num(o?.[k])]));
+        if (d.shiftPatients) data.shiftPatients = nums(d.shiftPatients, ['m', 'a', 'n']);
+        if (d.daily) data.daily = nums(d.daily, ['pt_1', 'pt_2', 'pt_3', 'pt_4', 'pt_5', 'pct']);
         const history = (Array.isArray(u.history) ? u.history : []).slice(-12)
           .filter(h => h && Number.isFinite(h.adc) && Number.isFinite(h.headcount))
           .map(h => ({ date: text(h.date), timestamp: Number(h.timestamp) || 0, mode: h.mode === 'daily' ? 'daily' : 'annual', adc: h.adc, headcount: h.headcount }));
@@ -959,11 +1009,11 @@
         const skipped = raw.units.length - units.length;
         pendingImport = units;
         document.getElementById('importSummary').textContent = `พบ ${units.length} หน่วยงานในไฟล์`
-          + (dup.length ? ` มีรหัสซ้ำกับในเครื่อง ${dup.length} รหัส: ${dup.slice(0, 5).map(u => u.code).join(', ')}${dup.length > 5 ? ' ...' : ''}` : ' ไม่มีรหัสซ้ำกับในเครื่อง')
+          + (dup.length ? ` ซ้ำกับในเครื่อง ${dup.length} หน่วยงาน: ${dup.slice(0, 5).map(u => u.code).join(', ')}${dup.length > 5 ? ' ...' : ''}` : ' ไม่ซ้ำกับในเครื่อง')
           + (skipped ? ` (ข้าม ${skipped} รายการที่อ่านไม่ได้หรือซ้ำกันในไฟล์)` : '');
-        document.getElementById('importReplaceBtn').textContent = dup.length ? `นำเข้าทั้งหมด และแทนที่ ${dup.length} รหัสที่ซ้ำ` : 'นำเข้าทั้งหมด';
-        document.getElementById('importNewBtn').classList.toggle('hidden', !dup.length || dup.length === units.length);
-        document.getElementById('importPanel').classList.remove('hidden');
+        document.getElementById('importReplaceBtn').textContent = dup.length ? `นำเข้าทั้งหมด และแทนที่ ${dup.length} หน่วยงานที่ซ้ำ` : 'นำเข้าทั้งหมด';
+        document.getElementById('importNewBtn').hidden = !dup.length || dup.length === units.length;
+        document.getElementById('importPanel').hidden = false;
         document.getElementById('importPanel').scrollIntoView({ block: 'nearest' });
       }
 
@@ -972,7 +1022,7 @@
         const have = new Set(savedCodes());
         const list = pendingImport.filter(u => replace || !have.has(u.code));
         const before = list.flatMap(u => [UNIT_KEY + u.code, HIST_KEY + u.code]).map(k => [k, localStorage.getItem(k)]);
-        let text = `นำเข้าแล้ว ${list.length} หน่วยงาน พิมพ์รหัสหน่วยงานแล้วกด 🔍 เพื่อเปิดดู`;
+        let text = `นำเข้าแล้ว ${list.length} หน่วยงาน กด "เปิดที่บันทึกไว้" ในส่วนที่ 1 เพื่อเปิดดู`;
         try {
           list.forEach(u => {
             localStorage.setItem(UNIT_KEY + u.code, JSON.stringify(u.data));
@@ -990,7 +1040,7 @@
 
       function cancelImport() {
         pendingImport = null;
-        document.getElementById('importPanel').classList.add('hidden');
+        document.getElementById('importPanel').hidden = true;
         document.getElementById('backupMsg').textContent = '';
       }
 
@@ -1007,771 +1057,8 @@
       document.getElementById('settingsDialog').addEventListener('click', (e) => {
         if (e.target === e.currentTarget) closeSettings();
       });
-    </script>
 
-    <script>
-        // --- Global Variables ---
-        let myChart = null;
-        let currentMode = 'annual'; // ตัวแปรบอกสถานะโหมด
-        let annualParams = { constant: '1.4', benefit: '1.14' }; // จำค่ารายปีไว้ระหว่างใช้โหมดรายวัน
-
-        // สัดส่วนเวร เช้า/บ่าย/ดึก (อิชยา สุวรรณกุล, 2567)
-        const SHIFT_PRESETS = { ipd: [40, 30, 30], er: [45, 30, 25], lr: [50, 25, 25], or: [70, 20, 10] };
-        const SHIFT_IDS = ['pctMorning', 'pctAfternoon', 'pctNight'];
-
-        function applyShiftPreset() {
-            const p = SHIFT_PRESETS[document.getElementById('shiftPreset').value];
-            if (!p) return;
-            SHIFT_IDS.forEach((id, i) => { document.getElementById(id).value = p[i]; });
-            calculate();
-        }
-
-        // ให้ช่องเลือกหน่วยงานตรงกับ % ที่กรอกอยู่เสมอ
-        function syncShiftPreset() {
-            const now = SHIFT_IDS.map(id => parseFloat(document.getElementById(id).value));
-            const hit = Object.keys(SHIFT_PRESETS).find(k => SHIFT_PRESETS[k].every((v, i) => v === now[i]));
-            document.getElementById('shiftPreset').value = hit || 'custom';
-        }
-
-        // เตือนเมื่อจำนวนผู้ป่วยที่จำแนกประเภทไม่เท่ากับ ADC
-        function checkAdc(totalPatients, adc) {
-            const el = document.getElementById('adcWarning');
-            const bad = totalPatients > 0 && Math.abs(totalPatients - adc) > 0.05;
-            el.innerText = bad ? `จำแนกประเภทไว้ ${+totalPatients.toFixed(2)} คน แต่ ADC = ${adc} คน ผลคำนวณอาจคลาดเคลื่อน` : '';
-            el.classList.toggle('hidden', !bad);
-        }
-
-        // เกณฑ์อัตรากำลังขั้นต่ำ: ประกาศสภาการพยาบาล ราชกิจจานุเบกษา เล่ม 122 ตอนที่ 94 ง (3 พ.ย. 2548)
-        // [รหัส, ชื่อหน่วยงาน, ชม.การพยาบาลต่อวันนอน, RN : ผู้ป่วย]
-        const TNMC_LEVELS = [
-            ['s', 'ระดับทุติยภูมิ', [
-                ['ped', 'กุมารเวชกรรม', 4, '1:6'], ['ob', 'สูติกรรม', 4, '1:6'], ['gyn', 'นรีเวชกรรม', 4, '1:6'],
-                ['med', 'อายุรกรรม', 6, '1:4'], ['sur', 'ศัลยกรรม/ศัลยกรรมกระดูก', 4.8, '1:5'],
-                ['tra', 'ศัลยกรรมอุบัติเหตุ/ศัลยกรรมประสาท', 4.8, '1:5'], ['psy', 'จิตเวช', 6, '1:4'],
-                ['sp', 'หน่วยบำบัดเฉพาะ (ไตเทียม รังสีรักษา เคมีบำบัด)', 3, '1:2'], ['pri', 'หอผู้ป่วยพิเศษ', 6, '1:4'],
-                ['icu', 'หอผู้ป่วยหนัก (ผู้ใหญ่)', 12, '1:2'], ['picu', 'หอผู้ป่วยหนัก (เด็ก)', 12, '1:2']
-            ]],
-            ['t', 'ระดับตติยภูมิ', [
-                ['ped', 'กุมารเวชกรรม', 6, '1:4'], ['ob', 'สูติกรรม', 4, '1:6'], ['gyn', 'นรีเวชกรรม', 4, '1:6'],
-                ['med', 'อายุรกรรม', 6, '1:4'], ['sur', 'ศัลยกรรม/ศัลยกรรมกระดูก', 4.8, '1:5'],
-                ['tra', 'ศัลยกรรมอุบัติเหตุ/ศัลยกรรมประสาท', 6, '1:4'], ['psy', 'จิตเวช', 6, '1:4'],
-                ['sp', 'หน่วยบำบัดเฉพาะ (ไตเทียม รังสีรักษา เคมีบำบัด)', 3, '1:2'], ['pri', 'หอผู้ป่วยพิเศษ', 6, '1:4'],
-                ['icu', 'หอผู้ป่วยหนัก (ผู้ใหญ่)', 12, '1:2'], ['ccu', 'หอผู้ป่วยหนักโรคหัวใจ (ผู้ใหญ่)', 16, '1:1.5'],
-                ['picu', 'หอผู้ป่วยหนัก (เด็ก)', 16, '1:1.5']
-            ]]
-        ];
-        const TNMC = {}; // เช่น TNMC['t_med']
-
-        // สร้างตัวเลือกและตารางอ้างอิงจากข้อมูลชุดเดียวกัน
-        (function buildTnmc() {
-            const select = document.getElementById('wardType');
-            TNMC_LEVELS.forEach(([lv, level, rows]) => {
-                const group = document.createElement('optgroup');
-                group.label = level;
-                rows.forEach(([code, name, hours, ratio]) => {
-                    const key = lv + '_' + code;
-                    const unit = code === 'sp' ? 'ชม./ราย' : 'ชม./วันนอน';
-                    TNMC[key] = { level, name, hours, ratio, unit };
-                    group.append(new Option(`${name} - ${hours} ชม.`, key));
-                });
-                select.append(group);
-            });
-            const body = document.getElementById('tnmcBody');
-            const names = [...new Set(TNMC_LEVELS.flatMap(l => l[2].map(x => x[0])))]
-                .sort((a, b) => { const t = TNMC_LEVELS[1][2].map(x => x[0]); return t.indexOf(a) - t.indexOf(b); });
-            const cell = x => x ? `${x.hours} (${x.ratio})` : '-';
-            const addRow = cols => {
-                const tr = body.insertRow();
-                cols.forEach((c, i) => {
-                    const td = tr.insertCell();
-                    td.textContent = c;
-                    td.className = 'py-2 px-3 ' + (i ? 'text-center' : '');
-                });
-            };
-            names.forEach(c => addRow([(TNMC['t_' + c] || TNMC['s_' + c]).name + (c === 'sp' ? ' (ชม./ราย)' : ''), cell(TNMC['s_' + c]), cell(TNMC['t_' + c])]));
-            [['ผู้ป่วยนอก', '1:100'], ['อุบัติเหตุ-ฉุกเฉิน', '1:10'], ['ห้องผ่าตัด / วิสัญญี / ห้องคลอด', '2:1']]
-                .forEach(([n, x]) => addRow([n, `- (${x})`, `- (${x})`]));
-        })();
-
-        function updatePreset() {
-            const w = TNMC[document.getElementById('wardType').value];
-            if (w) document.getElementById('nhppd').value = w.hours;
-            calculate();
-        }
-
-        function syncWardInfo() {
-            const key = document.getElementById('wardType').value, w = TNMC[key];
-            let text = 'เลือกเพื่อใช้ NHPPD ขั้นต่ำของสภาการพยาบาล (2548) ส่วน OPD, ER, OR, LR ไม่มีเกณฑ์เป็นชั่วโมง ให้กำหนดเอง';
-            if (w) {
-                text = `เกณฑ์ขั้นต่ำ ${w.level}: ${w.hours} ${w.unit}, RN : ผู้ป่วย = ${w.ratio} (สภาการพยาบาล, 2548)`;
-                if (key.endsWith('_sp')) text += ' ให้กรอก ADC เป็นจำนวนราย/วัน และถ้าเปิดเฉพาะวันทำการให้ปรับ Constant เป็น 1';
-                if (parseFloat(document.getElementById('nhppd').value) !== w.hours) text += ' | ขณะนี้ช่อง NHPPD ใช้ค่าอื่นที่กรอกเอง';
-            }
-            document.getElementById('wardInfo').innerText = text;
-        }
-
-        function calcNHPPDTable() {
-            let totalPatients = 0;
-            let totalHours = 0;
-            for (let i = 1; i <= 5; i++) {
-                let pt = parseFloat(document.getElementById(`pt_${i}`).value) || 0;
-                let hr = parseFloat(document.getElementById(`hr_${i}`).value) || 0;
-                let sum = pt * hr;
-                document.getElementById(`sum_hr_${i}`).innerText = sum.toFixed(1);
-                totalPatients += pt;
-                totalHours += sum;
-            }
-            let adc = parseFloat(document.getElementById('adc').value) || 0;
-            document.getElementById('grand_total_pt').innerText = totalPatients;
-            document.getElementById('grand_total_hr').innerText = totalHours.toFixed(1);
-            checkAdc(totalPatients, adc);
-            let avgNHPPD = adc > 0 ? (totalHours / adc) : 0;
-            let finalAvg = avgNHPPD.toFixed(2);
-            document.getElementById('calc_nhppd_result').innerText = finalAvg;
-            document.getElementById('nhppd_formula_text').innerText = `( ${totalHours.toFixed(1)} ชม. ÷ ADC ${adc} )`;
-
-            if(totalPatients > 0 || totalHours > 0) {
-                const nhppdInput = document.getElementById('nhppd');
-                nhppdInput.value = finalAvg;
-                document.getElementById('wardType').value = 'custom';
-                const highlight = document.getElementById('nhppd_highlight');
-                highlight.classList.remove('opacity-0');
-                setTimeout(() => highlight.classList.add('opacity-0'), 600);
-                document.getElementById('sync_badge').classList.remove('hidden');
-                calculate();
-            } else {
-                document.getElementById('sync_badge').classList.add('hidden');
-            }
-        }
-
-        function resetNHPPDTable() {
-            for(let i=1; i<=5; i++) {
-                document.getElementById(`pt_${i}`).value = 0;
-            }
-            calcNHPPDTable();
-            // ล้างค่า NHPPD ที่ค้างจากตารางเดิม
-            if (document.getElementById('wardType').value === 'custom') document.getElementById('nhppd').value = 0;
-            updatePreset();
-        }
-
-        function calculate() {
-            let adc = parseFloat(document.getElementById('adc').value) || 0;
-            let nhppd = parseFloat(document.getElementById('nhppd').value) || 0;
-            let constant = parseFloat(document.getElementById('constant').value) || 0;
-            let benefit = parseFloat(document.getElementById('benefit').value) || 0;
-            let hours = parseFloat(document.getElementById('workHours').value);
-            let staffPct = parseFloat(document.getElementById('staffPercentage').value) || 1; 
-
-            syncWardInfo();
-            document.getElementById('shiftNote').innerText = currentMode === 'daily'
-                ? '*แบ่งจากจำนวนคนที่ต้องขึ้นเวรวันนี้ ตาม % ที่กำหนด'
-                : '*แบ่งจำนวนคนทั้งหน่วยงานเข้าแต่ละเวรตาม % ที่กำหนด ยังไม่หักคนที่หยุดหรือลาในวันนั้น ถ้าต้องการจำนวนคนขึ้นเวรต่อวัน ให้ใช้โหมดจัดเวรรายวัน';
-            // ชม.ทำงานว่างหรือไม่เกิน 0: ไม่แสดงผลที่ผิด
-            const hoursOk = hours > 0;
-            document.getElementById('hoursWarning').classList.toggle('hidden', hoursOk);
-            if (!hoursOk) {
-                ['totalStaff', 'headCountResult', 'shiftMorning', 'shiftAfternoon', 'shiftNight'].forEach(id => {
-                    document.getElementById(id).innerText = '-';
-                });
-                calculateGap(NaN);
-                return;
-            }
-
-            // 1. คำนวณยอดดิบ (Raw Requirement)
-            let baseResult = (adc * nhppd * constant * benefit) / hours;
-            
-            document.getElementById('totalStaff').innerText = baseResult.toFixed(2);
-
-            // 2. แปลงเป็น Headcount (จำนวนคน)
-            let adjustedHeadCount;
-
-            if (currentMode === 'daily') {
-                // *** กรณีรายวัน (Seamless) ***
-                adjustedHeadCount = baseResult * staffPct;
-                
-                document.getElementById('formulaDetail').innerText = 
-                    `(คำนวณจากความต้องการวันนี้ x สัดส่วนที่เลือก)`;
-            } else {
-                // *** กรณีแผนรายปี FTE ***
-                let fullHeadCount = (baseResult * 2368) / 2080;
-                adjustedHeadCount = fullHeadCount * staffPct;
-                
-                document.getElementById('formulaDetail').innerText = 
-                    `(จำนวนคนทั้งหน่วยงาน = FTE x 2,368 ÷ 2,080 x สัดส่วนที่เลือก)`;
-            }
-
-            document.getElementById('headCountResult').innerText = adjustedHeadCount.toFixed(2);
-            document.getElementById('displayPct').innerText = Math.round(staffPct * 100);
-            
-            // 3. แบ่งเวร
-            let pM = parseFloat(document.getElementById('pctMorning').value) || 0;
-            let pA = parseFloat(document.getElementById('pctAfternoon').value) || 0;
-            let pN = parseFloat(document.getElementById('pctNight').value) || 0;
-            
-            let totalPctShift = pM + pA + pN;
-            let totalPctEl = document.getElementById('totalShiftPct');
-            totalPctEl.innerText = totalPctShift;
-            if(totalPctShift !== 100) {
-                totalPctEl.parentElement.classList.add('text-red-500');
-                totalPctEl.parentElement.classList.remove('text-blue-500');
-            } else {
-                totalPctEl.parentElement.classList.remove('text-red-500');
-                totalPctEl.parentElement.classList.add('text-blue-500');
-            }
-
-            let dailyStaff = adjustedHeadCount; 
-            document.getElementById('shiftMorning').innerText = Math.round(dailyStaff * (pM / 100));
-            document.getElementById('shiftAfternoon').innerText = Math.round(dailyStaff * (pA / 100));
-            document.getElementById('shiftNight').innerText = Math.round(dailyStaff * (pN / 100));
-            
-            calculateGap(adjustedHeadCount);
-        }
-
-        // >>>>>>>>>>> Updated: Gap & Productivity Calculation <<<<<<<<<<<
-        function calculateGap(required) {
-            // 1. ส่วนคำนวณ Gap เดิม
-            const current = parseFloat(document.getElementById('currentStaff').value);
-            const gapBox = document.getElementById('gapBox');
-            const gapResult = document.getElementById('gapResult');
-            const gapText = document.getElementById('gapText');
-
-            calculateProductivity();
-
-            if (isNaN(current) || isNaN(required)) {
-                gapResult.innerText = "-";
-                gapText.innerText = isNaN(required) ? "ยังคำนวณไม่ได้" : "กรุณาระบุจำนวนคนจริง";
-                gapBox.className = "flex-1 w-full text-center p-2 rounded-lg bg-gray-100";
-                gapResult.className = "text-3xl font-bold text-gray-400";
-                return;
-            }
-
-            const gap = current - required;
-            gapResult.innerText = gap.toFixed(2);
-
-            // Logic สีของ Gap (เดิม)
-            if (gap < -0.1) { // Shortage
-                gapBox.className = "flex-1 w-full text-center p-2 rounded-lg bg-red-100 border border-red-300 gap-alert";
-                gapResult.className = "text-3xl font-bold text-red-600";
-                gapText.innerHTML = `ขาดอัตรากำลัง <span class="font-bold">${Math.abs(gap).toFixed(2)}</span> คน`;
-            } else if (gap > 0.1) { // Surplus
-                gapBox.className = "flex-1 w-full text-center p-2 rounded-lg bg-green-100 border border-green-300";
-                gapResult.className = "text-3xl font-bold text-green-600";
-                gapText.innerText = "อัตรากำลังเพียงพอ/เกินเกณฑ์";
-            } else { // Balanced
-                gapBox.className = "flex-1 w-full text-center p-2 rounded-lg bg-blue-50 border border-blue-200";
-                gapResult.className = "text-3xl font-bold text-blue-600";
-                gapText.innerText = "อัตรากำลังพอดีตามเกณฑ์";
-            }
-        }
-
-        // Productivity = ชม.ที่ผู้ป่วยต้องการ ÷ ชม.ที่พยาบาลขึ้นเวรจริง × 100 (กฤษดา แสวงดี, 2545)
-        // ตัวหารใช้คนที่ขึ้นเวรจริงต่อวัน ไม่ใช่จำนวนคนทั้งหน่วยงาน
-        function calculateProductivity() {
-            const val = id => parseFloat(document.getElementById(id).value);
-            const prodBox = document.getElementById('prodBox');
-            const prodResult = document.getElementById('realProdResult');
-            const prodText = document.getElementById('realProdText');
-            const base = "flex-1 w-full text-center p-2 rounded-lg border transition-all duration-300 ";
-
-            const workload = (val('adc') || 0) * (val('nhppd') || 0);
-            const onDuty = val(currentMode === 'daily' ? 'currentStaff' : 'dutyStaff');
-            const actualHours = onDuty * val('workHours');
-
-            if (!(actualHours > 0) || !(workload > 0)) {
-                prodResult.innerText = "- %";
-                prodResult.className = "text-3xl font-bold text-gray-400";
-                prodBox.className = base + "bg-gray-50 border-gray-200";
-                prodText.innerText = !(actualHours > 0) ? "กรุณาระบุจำนวนคนที่ขึ้นเวรจริง" : "รอข้อมูลภาระงาน";
-                return;
-            }
-
-            const productivity = Math.round(workload / actualHours * 100);
-            prodResult.innerText = productivity + "%";
-            if (productivity > 110) {
-                prodBox.className = base + "bg-red-100 border-red-300 gap-alert";
-                prodResult.className = "text-3xl font-bold text-red-600";
-                prodText.innerText = "คนน้อยเกินไป (> 110%)";
-            } else if (productivity >= 90) {
-                prodBox.className = base + "bg-green-100 border-green-300";
-                prodResult.className = "text-3xl font-bold text-green-600";
-                prodText.innerText = "คนเหมาะสมกับงาน (90–110%)";
-            } else {
-                prodBox.className = base + "bg-yellow-50 border-yellow-300";
-                prodResult.className = "text-3xl font-bold text-yellow-700";
-                prodText.innerText = "คนเกินงาน (< 90%)";
-            }
-        }
-
-        function exportToExcel() {
-            const unitCode = document.getElementById('unitCode').value || 'Unknown';
-            const unitName = document.getElementById('unitName').value || 'Unknown';
-            
-            const data = [
-                ["Nursing Workforce Calculation Report"],
-                ["Date", new Date().toLocaleDateString('th-TH')],
-                ["Unit Code", unitCode],
-                ["Unit Name", unitName],
-                [],
-                ["Parameters", "Value"],
-                ["Ward Type", (w => w ? `${w.name} (${w.level})` : 'กำหนดเอง')(TNMC[document.getElementById('wardType').value])],
-                ["ADC / Census", document.getElementById('adc').value],
-                ["NHPPD", document.getElementById('nhppd').value],
-                ["Constant", document.getElementById('constant').value],
-                ["Benefit", document.getElementById('benefit').value],
-                ["Work Hours / Day", document.getElementById('workHours').value],
-                ["Mode", currentMode === 'daily' ? 'รายวัน (Daily)' : 'รายปี (Annual)'],
-                ["Staffing %", document.getElementById('staffPercentage').options[document.getElementById('staffPercentage').selectedIndex].text],
-                [],
-                ["Results", "Value"],
-                [currentMode === 'daily' ? "Daily Need (100%)" : "FTE (100%)", document.getElementById('totalStaff').innerText],
-                ["Required Headcount", document.getElementById('headCountResult').innerText],
-                ["Current Staff", document.getElementById('currentStaff').value || 0],
-                ["Average Staff on Duty / Day", currentMode === 'daily' ? document.getElementById('currentStaff').value : document.getElementById('dutyStaff').value],
-                ["Gap (Diff)", document.getElementById('gapResult').innerText],
-                ["Real Productivity", document.getElementById('realProdResult').innerText]
-            ];
-
-            const ws = XLSX.utils.aoa_to_sheet(data);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Report");
-            XLSX.writeFile(wb, `Staffing_Report_${unitCode}.xlsx`);
-        }
-
-        function updateChart(historyData) {
-            const ctx = document.getElementById('trendChart').getContext('2d');
-            
-            if (myChart) myChart.destroy();
-
-            if (!historyData || historyData.length === 0) return;
-
-            const labels = historyData.map(d => d.date + (d.mode === 'daily' ? ' (รายวัน)' : ''));
-            const dataADC = historyData.map(d => d.adc);
-            const dataStaff = historyData.map(d => d.headcount);
-
-            myChart = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: [
-                        {
-                            label: 'Workload (ADC/Census)',
-                            data: dataADC,
-                            borderColor: 'rgba(59, 130, 246, 1)',
-                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                            yAxisID: 'y',
-                            tension: 0.3
-                        },
-                        {
-                            label: 'Requirement (Staff)',
-                            data: dataStaff,
-                            borderColor: 'rgba(16, 185, 129, 1)',
-                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                            yAxisID: 'y1',
-                            tension: 0.3
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: { mode: 'index', intersect: false },
-                    scales: {
-                        y: { type: 'linear', display: true, position: 'left', title: {display:true, text:'Workload'} },
-                        y1: { type: 'linear', display: true, position: 'right', grid: { drawOnChartArea: false }, title: {display:true, text:'Staff'} }
-                    }
-                }
-            });
-        }
-
-        function saveUnit(btn) {
-            const unitCode = document.getElementById('unitCode').value.trim();
-            if (!unitCode) {
-                alert('กรุณาระบุรหัสหน่วยงาน (Unit Code) ก่อนบันทึก');
-                return;
-            }
-            if (!(parseFloat(document.getElementById('workHours').value) > 0)) {
-                alert('กรุณาระบุชั่วโมงทำงาน/วัน ให้มากกว่า 0 ก่อนบันทึก');
-                return;
-            }
-            const isDaily = currentMode === 'daily';
-            const data = {
-                mode: currentMode,
-                dutyStaff: document.getElementById('dutyStaff').value,
-                unitCode: unitCode,
-                unitName: document.getElementById('unitName').value,
-                wardType: document.getElementById('wardType').value,
-                adc: document.getElementById('adc').value,
-                nhppdTable: {
-                    pt_1: document.getElementById('pt_1').value, hr_1: document.getElementById('hr_1').value,
-                    pt_2: document.getElementById('pt_2').value, hr_2: document.getElementById('hr_2').value,
-                    pt_3: document.getElementById('pt_3').value, hr_3: document.getElementById('hr_3').value,
-                    pt_4: document.getElementById('pt_4').value, hr_4: document.getElementById('hr_4').value,
-                    pt_5: document.getElementById('pt_5').value, hr_5: document.getElementById('hr_5').value
-                },
-                nhppd: document.getElementById('nhppd').value,
-                constant: isDaily ? annualParams.constant : document.getElementById('constant').value,
-                benefit: isDaily ? annualParams.benefit : document.getElementById('benefit').value,
-                workHours: document.getElementById('workHours').value,
-                staffPercentage: document.getElementById('staffPercentage').value,
-                currentStaff: document.getElementById('currentStaff').value,
-                shiftPlan: {
-                    morning: document.getElementById('pctMorning').value,
-                    afternoon: document.getElementById('pctAfternoon').value,
-                    night: document.getElementById('pctNight').value
-                }
-            };
-            localStorage.setItem('nursing_app_' + unitCode, JSON.stringify(data));
-            
-            let history = JSON.parse(localStorage.getItem('nursing_history_' + unitCode) || '[]');
-            const newRecord = {
-                date: new Date().toLocaleDateString('th-TH'),
-                timestamp: Date.now(),
-                mode: currentMode,
-                adc: parseFloat(data.adc),
-                headcount: parseFloat(document.getElementById('headCountResult').innerText)
-            };
-            history.push(newRecord);
-            if(history.length > 12) history.shift(); 
-            localStorage.setItem('nursing_history_' + unitCode, JSON.stringify(history));
-            updateChart(history);
-
-            if (btn && !btn.dataset.busy) {
-                const originalText = btn.innerHTML;
-                btn.dataset.busy = '1';
-                btn.innerHTML = '✅ บันทึกแล้ว';
-                setTimeout(() => { btn.innerHTML = originalText; delete btn.dataset.busy; }, 1500);
-            }
-        }
-
-        function loadUnit() {
-            const unitCode = document.getElementById('unitCode').value.trim();
-            if (!unitCode) {
-                alert('กรุณาระบุรหัสหน่วยงานเพื่อค้นหา');
-                return;
-            }
-            const storedData = localStorage.getItem('nursing_app_' + unitCode);
-            if (storedData) {
-                const data = JSON.parse(storedData);
-                // ข้อมูลเก่าไม่มี mode: ค่าคงที่ 1 และ 1 แปลว่าบันทึกจากโหมดรายวัน
-                const oldDaily = !data.mode && parseFloat(data.constant) === 1 && parseFloat(data.benefit) === 1;
-                if (oldDaily) { data.constant = '1.4'; data.benefit = '1.14'; }
-                setMode(data.mode || (oldDaily ? 'daily' : 'annual'));
-                document.getElementById('unitName').value = data.unitName || '';
-                document.getElementById('wardType').value = TNMC[data.wardType] ? data.wardType : 'custom';
-                document.getElementById('adc').value = data.adc || 0;
-                
-                if (data.nhppdTable) {
-                    document.getElementById('pt_1').value = data.nhppdTable.pt_1 || 0;
-                    document.getElementById('pt_2').value = data.nhppdTable.pt_2 || 0;
-                    document.getElementById('pt_3').value = data.nhppdTable.pt_3 || 0;
-                    document.getElementById('pt_4').value = data.nhppdTable.pt_4 || 0;
-                    document.getElementById('pt_5').value = data.nhppdTable.pt_5 || 0;
-                }
-                document.getElementById('nhppd').value = data.nhppd || 0;
-                setAnnualParams(data.constant || '1.4', data.benefit || '1.14');
-                document.getElementById('dutyStaff').value = data.dutyStaff || '';
-                document.getElementById('workHours').value = data.workHours || 7;
-                document.getElementById('staffPercentage').value = data.staffPercentage || 0.7;
-                document.getElementById('currentStaff').value = data.currentStaff || '';
-                if (data.shiftPlan) {
-                    document.getElementById('pctMorning').value = data.shiftPlan.morning || 40;
-                    document.getElementById('pctAfternoon').value = data.shiftPlan.afternoon || 30;
-                    document.getElementById('pctNight').value = data.shiftPlan.night || 30;
-                }
-                syncShiftPreset();
-                calcNHPPDTable();
-                // ตารางอาจเขียนทับค่าที่บันทึกไว้ จึงใส่กลับอีกครั้ง
-                document.getElementById('nhppd').value = data.nhppd || 0;
-                document.getElementById('wardType').value = TNMC[data.wardType] ? data.wardType : 'custom';
-                calculate();
-                
-                const history = JSON.parse(localStorage.getItem('nursing_history_' + unitCode) || '[]');
-                updateChart(history);
-
-                alert('โหลดข้อมูลเรียบร้อย: ' + unitCode);
-            } else {
-                alert('ไม่พบข้อมูลสำหรับรหัส: ' + unitCode);
-            }
-        }
-
-        function deleteUnit() {
-            const unitCode = document.getElementById('unitCode').value.trim();
-            if (!unitCode) {
-                alert('กรุณาระบุรหัสหน่วยงานที่จะลบ');
-                return;
-            }
-            if (confirm('คุณต้องการลบข้อมูลของรหัส ' + unitCode + ' ใช่หรือไม่?')) {
-                localStorage.removeItem('nursing_app_' + unitCode);
-                localStorage.removeItem('nursing_history_' + unitCode);
-                clearForm();
-                alert('ลบข้อมูลเรียบร้อย');
-            }
-        }
-
-        function clearHistory() {
-            const code = document.getElementById('unitCode').value.trim();
-            if(code && confirm('ล้างประวัติกราฟเท่านั้น?')) {
-                localStorage.removeItem('nursing_history_' + code);
-                if(myChart) myChart.destroy();
-                alert('ล้างกราฟแล้ว');
-            }
-        }
-
-        function clearForm() {
-            document.getElementById('unitCode').value = '';
-            document.getElementById('unitName').value = '';
-            document.getElementById('wardType').value = 'custom';
-            document.getElementById('adc').value = 0;
-            resetNHPPDTable();
-            document.getElementById('nhppd').value = 0;
-            setAnnualParams('1.4', '1.14');
-            document.getElementById('dutyStaff').value = '';
-            document.getElementById('workHours').value = 7;
-            document.getElementById('staffPercentage').value = 0.7;
-            document.getElementById('currentStaff').value = '';
-            document.getElementById('pctMorning').value = 40;
-            document.getElementById('pctAfternoon').value = 30;
-            document.getElementById('pctNight').value = 30;
-            syncShiftPreset();
-            if(myChart) myChart.destroy();
-            calculate();
-        }
-
-        function autoLoad() {}
-
-        document.getElementById('unitCode').addEventListener("keypress", function(event) {
-            if (event.key === "Enter") {
-                event.preventDefault();
-                loadUnit();
-            }
-        });
-
-        // --- ฟังก์ชันสลับโหมด รายปี vs รายวัน ---
-        function setAnnualParams(constant, benefit) {
-            annualParams = { constant: constant, benefit: benefit };
-            const daily = currentMode === 'daily';
-            document.getElementById('constant').value = daily ? 1 : constant;
-            document.getElementById('benefit').value = daily ? 1 : benefit;
-        }
-
-        // หลังรีเฟรช เบราว์เซอร์บางตัวใส่ค่าเดิมในช่องกลับมา (เช่น 1 และ 1 จากโหมดรายวัน)
-        // ทั้งที่โปรแกรมเริ่มใหม่ในโหมดรายปี จึงต้องปรับค่าและคำนวณใหม่ให้ตรงกัน
-        window.addEventListener('pageshow', (e) => {
-            if (e.persisted) return; // กลับมาหน้าเดิมทั้งสถานะ ไม่ต้องแก้
-            const el = id => document.getElementById(id);
-            const c = parseFloat(el('constant').value), b = parseFloat(el('benefit').value);
-            const leftover = !(c > 0) || !(b > 0) || (c === 1 && b === 1);
-            setAnnualParams(leftover ? '1.4' : el('constant').value, leftover ? '1.14' : el('benefit').value);
-            setMode('annual');
-            const nhppd = el('nhppd').value, ward = el('wardType').value;
-            syncShiftPreset();
-            calcNHPPDTable();
-            el('nhppd').value = nhppd;
-            el('wardType').value = ward;
-            calculate();
-        });
-
-        function switchMode(mode) {
-            setMode(mode);
-            if (mode === 'daily') openDailyModal();
-        }
-
-        function setMode(mode) {
-            if (mode === 'daily' && currentMode !== 'daily') {
-                annualParams = {
-                    constant: document.getElementById('constant').value,
-                    benefit: document.getElementById('benefit').value
-                };
-            }
-            const wasDaily = currentMode === 'daily';
-            currentMode = mode;
-            document.getElementById('annualFormula').classList.toggle('hidden', mode === 'daily');
-            document.getElementById('dailyFormula').classList.toggle('hidden', mode !== 'daily');
-            document.getElementById('compareGrid').classList.toggle('daily-mode', mode === 'daily');
-            document.getElementById('dutyStaffWrap').classList.toggle('hidden', mode === 'daily');
-            const btnAnnual = document.getElementById('btnAnnual');
-            const btnDaily = document.getElementById('btnDaily');
-            const labelADC = document.getElementById('adcSubtext');
-            const labelStep4 = document.getElementById('step4Label');
-            const labelCurrent = document.getElementById('currentStaffLabel');
-            
-            const inpConst = document.getElementById('constant');
-            const inpBenefit = document.getElementById('benefit');
-
-            if (mode === 'daily') {
-                // --- โหมดรายวัน ---
-                btnAnnual.className = "flex-1 sm:flex-none sm:w-52 px-2 sm:px-4 py-2 min-h-[44px] rounded-md text-sm font-bold transition-all duration-300 text-gray-500 hover:text-gray-700";
-                btnDaily.className = "flex-1 sm:flex-none sm:w-52 px-2 sm:px-4 py-2 min-h-[44px] rounded-md text-sm font-bold transition-all duration-300 shadow bg-orange-500 text-white";
-                
-                // ปรับค่าคงที่ให้เป็น 1 เพื่อให้สูตรคำนวณออกมาเป็นรายวัน
-                inpConst.value = 1;
-                inpBenefit.value = 1;
-                inpConst.disabled = true;
-                inpBenefit.disabled = true;
-                inpConst.classList.add('bg-gray-100', 'text-gray-400');
-                inpBenefit.classList.add('bg-gray-100', 'text-gray-400');
-
-                labelADC.innerHTML = 'จำนวนผู้ป่วยวันนี้ (Today Census)';
-                labelStep4.innerHTML = 'ความต้องการพยาบาลวันนี้ (Daily Need)';
-                labelCurrent.innerText = 'จนท.ที่ขึ้นเวรจริง (Scheduled Staff)';
-                
-                document.getElementById('totalStaff').nextElementSibling.innerText = "Staff Required (Today)";
-
-            } else {
-                // --- โหมดแผนรายปี ---
-                btnAnnual.className = "flex-1 sm:flex-none sm:w-52 px-2 sm:px-4 py-2 min-h-[44px] rounded-md text-sm font-bold transition-all duration-300 shadow bg-white text-blue-600";
-                btnDaily.className = "flex-1 sm:flex-none sm:w-52 px-2 sm:px-4 py-2 min-h-[44px] rounded-md text-sm font-bold transition-all duration-300 text-gray-500 hover:text-gray-700";
-                
-                // คืนค่าคงที่มาตรฐาน FTE
-                if (wasDaily) {
-                    inpConst.value = annualParams.constant;
-                    inpBenefit.value = annualParams.benefit;
-                }
-                inpConst.disabled = false;
-                inpBenefit.disabled = false;
-                inpConst.classList.remove('bg-gray-100', 'text-gray-400');
-                inpBenefit.classList.remove('bg-gray-100', 'text-gray-400');
-
-                labelADC.innerHTML = 'Average Daily Census (คน/วัน)';
-                labelStep4.innerHTML = 'ขั้นตอนที่4 อัตรากำลัง FTE ที่ต้องการ (100%)';
-                labelCurrent.innerText = 'จำนวนคนทั้งหน่วยงานที่มีอยู่จริง (Current Staff)';
-                
-                document.getElementById('totalStaff').nextElementSibling.innerText = "Full Time Equivalent";
-            }
-            calculate();
-        }
-
-        function generatePDF() {
-            document.getElementById('rptDate').innerText = new Date().toLocaleDateString('th-TH');
-            document.getElementById('rptUnitName').innerText = document.getElementById('unitName').value || '-';
-            document.getElementById('rptUnitCode').innerText = document.getElementById('unitCode').value || '-';
-            const ward = TNMC[document.getElementById('wardType').value];
-            document.getElementById('rptWardType').innerText = ward ? `${ward.name} (${ward.level})` : 'กำหนดเอง';
-            
-            document.getElementById('rptADC').innerText = document.getElementById('adc').value;
-            document.getElementById('rptNHPPD').innerText = document.getElementById('nhppd').value;
-            document.getElementById('rptConstant').innerText = document.getElementById('constant').value;
-            document.getElementById('rptBenefit').innerText = document.getElementById('benefit').value;
-            document.getElementById('rptHours').innerText = document.getElementById('workHours').value;
-            document.getElementById('rptRealProd').innerText = document.getElementById('realProdResult').innerText;
-            document.getElementById('rptMode').innerText = currentMode === 'daily' ? 'รายวัน' : 'รายปี';
-            const pctVal = parseFloat(document.getElementById('staffPercentage').value) * 100;
-            document.getElementById('rptProd').innerText = Math.round(pctVal) + '%';
-            document.getElementById('rptPctDisplay').innerText = Math.round(pctVal) + '%';
-
-            document.getElementById('rptFTE').innerText = document.getElementById('totalStaff').innerText;
-            document.getElementById('rptHeadcount').innerText = document.getElementById('headCountResult').innerText;
-            
-            document.getElementById('rptCurrent').innerText = document.getElementById('currentStaff').value || '-';
-            document.getElementById('rptRequired').innerText = document.getElementById('headCountResult').innerText;
-            document.getElementById('rptGap').innerText = document.getElementById('gapResult').innerText;
-
-            const element = document.getElementById('reportContent');
-            element.classList.remove('hidden'); 
-
-            const opt = {
-                margin:       10,
-                filename:     `Nursing_Report_${document.getElementById('unitCode').value || 'Draft'}.pdf`,
-                image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2 },
-                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
-
-            html2pdf().set(opt).from(element).save().then(() => {
-                element.classList.add('hidden'); 
-            });
-        }
-        
-        // --- ฟังก์ชันสำหรับ Modal รายวัน (อัปเดตใหม่) ---
-    function openDailyModal() {
-        // 1. ดึงข้อมูลจำนวนคนไข้จากหน้าหลัก
-        for(let i=1; i<=5; i++) {
-            document.getElementById(`d_pt_${i}`).value = document.getElementById(`pt_${i}`).value;
-        }
-        
-        // 2. ดึงค่า Productivity จากหน้าหลัก
-        let mainPct = document.getElementById('staffPercentage').value;
-        document.getElementById('d_staffPercentage').value = mainPct;
-
-        // >>> ใหม่: ดึงค่า % เวรจากหน้าหลักมาเป็นค่าเริ่มต้นใน Modal <<<
-        document.getElementById('d_pct_m').value = document.getElementById('pctMorning').value;
-        document.getElementById('d_pct_a').value = document.getElementById('pctAfternoon').value;
-        document.getElementById('d_pct_n').value = document.getElementById('pctNight').value;
-
-        // 3. คำนวณทันที
-        calcDaily();
-        // 4. แสดง Modal
-        document.getElementById('dailyModal').classList.remove('hidden');
-    }
-
-    function calcDaily() {
-        // 1. คำนวณ NHPPD รวม
-        let totalHr = 0;
-        let totalPt = 0;
-        
-        const hoursMap = {
-            1: parseFloat(document.getElementById('hr_1').value) || 1.5, 
-            2: parseFloat(document.getElementById('hr_2').value) || 3.5, 
-            3: parseFloat(document.getElementById('hr_3').value) || 5.5, 
-            4: parseFloat(document.getElementById('hr_4').value) || 7.5, 
-            5: parseFloat(document.getElementById('hr_5').value) || 12.0
-        };
-
-        for(let i=1; i<=5; i++) {
-            let pt = parseFloat(document.getElementById(`d_pt_${i}`).value) || 0;
-            totalPt += pt;
-            totalHr += pt * hoursMap[i];
-        }
-
-        document.getElementById('d_census').value = totalPt;
-        document.getElementById('d_total_hours').value = totalHr.toFixed(1);
-
-        // 2. คำนวณจำนวนคนต้องการ (Headcount)
-        let workHrs = parseFloat(document.getElementById('workHours').value) || 7;
-        if (workHrs < 4) workHrs = 7; 
-        
-        let pct = parseFloat(document.getElementById('d_staffPercentage').value) || 1; 
-        
-        let rawStaff = totalHr / workHrs;
-        let finalStaff = rawStaff * pct; 
-        
-        document.getElementById('d_staff_result').innerText = finalStaff.toFixed(1);
-
-        document.getElementById('d_formula_explain').innerHTML = 
-            `( <span class="text-yellow-400">${totalHr.toFixed(1)}</span> ชม. ÷ ${workHrs} ชม. ) × ${Math.round(pct*100)}%`;
-
-        // >>> ใหม่: คำนวณเวร ตาม % ที่กรอกใน Modal <<<
-        let pM = parseFloat(document.getElementById('d_pct_m').value) || 0;
-        let pA = parseFloat(document.getElementById('d_pct_a').value) || 0;
-        let pN = parseFloat(document.getElementById('d_pct_n').value) || 0;
-
-        // เช็คยอดรวม % เพื่อแสดงสีเตือน
-        let totalShiftPct = pM + pA + pN;
-        let pctBox = document.getElementById('d_total_pct_box');
-        document.getElementById('d_total_pct_val').innerText = totalShiftPct;
-        
-        if(totalShiftPct !== 100) {
-            pctBox.classList.add('border-red-500', 'text-red-600');
-            pctBox.classList.remove('border-green-500', 'text-green-600');
-        } else {
-            pctBox.classList.remove('border-red-500', 'text-red-600');
-            pctBox.classList.add('border-green-500', 'text-green-600');
-        }
-
-        // คำนวณจำนวนคนในแต่ละเวร
-        let m = Math.round(finalStaff * (pM / 100));
-        let a = Math.round(finalStaff * (pA / 100));
-        let n = Math.round(finalStaff * (pN / 100));
-        
-        document.getElementById('d_shift_m').innerText = m;
-        document.getElementById('d_shift_a').innerText = a;
-        document.getElementById('d_shift_n').innerText = n;
-    }
-
-    // ฟังก์ชันปิดหน้าต่าง Pop-up (ต้องมีส่วนนี้ ปุ่มปิดถึงจะทำงาน)
-    function closeDailyModal() {
-        document.getElementById('dailyModal').classList.add('hidden');
-    }
-    </script> 
+      startApp();
+</script>
 </body>
 </html>

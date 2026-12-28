@@ -1,6 +1,6 @@
 // เปลี่ยนเลขเวอร์ชันทุกครั้งที่แก้ไฟล์ในระบบ
 const CACHE_PREFIX = 'nurse-app-';
-const CACHE_NAME = CACHE_PREFIX + 'v5';
+const CACHE_NAME = CACHE_PREFIX + 'v6';
 const urlsToCache = [
   './',
   './index.html',
@@ -8,8 +8,7 @@ const urlsToCache = [
   './nurse-icon.png',
   './icon-192.png',
   './icon-512.png',
-  'https://cdn.tailwindcss.com',
-  'https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap',
+  'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap',
   'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
   'https://cdn.jsdelivr.net/npm/chart.js'
@@ -68,7 +67,7 @@ self.addEventListener('fetch', event => {
     const hit = await cache.match(req);
     if (hit) return hit;
     const res = await fetch(req);
-    if (urlsToCache.includes(req.url)) event.waitUntil(cache.put(req, res.clone()));
+    if (urlsToCache.includes(req.url) || req.url.startsWith('https://fonts.gstatic.com/')) event.waitUntil(cache.put(req, res.clone()));
     return res;
   })());
 });
