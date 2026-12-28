@@ -1211,6 +1211,23 @@
             document.getElementById('benefit').value = daily ? 1 : benefit;
         }
 
+        // หลังรีเฟรช เบราว์เซอร์บางตัวใส่ค่าเดิมในช่องกลับมา (เช่น 1 และ 1 จากโหมดรายวัน)
+        // ทั้งที่โปรแกรมเริ่มใหม่ในโหมดรายปี จึงต้องปรับค่าและคำนวณใหม่ให้ตรงกัน
+        window.addEventListener('pageshow', (e) => {
+            if (e.persisted) return; // กลับมาหน้าเดิมทั้งสถานะ ไม่ต้องแก้
+            const el = id => document.getElementById(id);
+            const c = parseFloat(el('constant').value), b = parseFloat(el('benefit').value);
+            const leftover = !(c > 0) || !(b > 0) || (c === 1 && b === 1);
+            setAnnualParams(leftover ? '1.4' : el('constant').value, leftover ? '1.14' : el('benefit').value);
+            setMode('annual');
+            const nhppd = el('nhppd').value, ward = el('wardType').value;
+            syncShiftPreset();
+            calcNHPPDTable();
+            el('nhppd').value = nhppd;
+            el('wardType').value = ward;
+            calculate();
+        });
+
         function switchMode(mode) {
             setMode(mode);
             if (mode === 'daily') openDailyModal();
