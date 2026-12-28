@@ -93,17 +93,13 @@ table.t{border-collapse:collapse;width:100%}
 .via{margin:5px 0 5px 4px;padding:5px 0 5px 18px;border-left:2px solid #4F8791;font-size:15px;color:#C5DADD}
 .via label{display:flex;align-items:center;gap:12px;margin:0;font-weight:400}
 .res select{background:var(--deep);border-color:#86B0B8;color:#fff}
-.cmp{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px 20px;align-items:center}
-.cmp .v{font-size:21px;font-weight:700;line-height:1.35}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cmp .in{grid-column:1/-1}.cmp .in input{text-align:center;font-size:22px}
+.cmp .box{border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center;background:#F6F9F9}
+.cmp .v{font-size:28px;font-weight:700;line-height:1.35;font-variant-numeric:tabular-nums}
 .cmp .s{font-size:15px;color:var(--mute)}
-.good{color:var(--good)}.bad{color:var(--bad)}.over{color:#7A4D00}
-.gauge{margin-top:18px}
-.gauge .trk{position:relative;height:12px;border-radius:6px;background:#D9E2E4}
-.gauge .ok{position:absolute;left:40%;width:20%;top:0;bottom:0;background:#7DB8A5}
-.gauge .pin{position:absolute;top:-5px;width:4px;height:22px;margin-left:-2px;border-radius:2px;background:var(--ink)}
-.gauge .tick{position:relative;height:22px;margin-top:6px;font-size:14px;color:var(--mute)}
-.gauge .tick span{position:absolute;transform:translateX(-50%)}
-.gauge .tick span:first-child{transform:none}.gauge .tick span:last-child{transform:translateX(-100%)}
+.box.good{background:#E6F2ED;border-color:#A9D0C1}.box.bad{background:#FBE9E4;border-color:#E3B3A6}.box.over{background:var(--warnbg);border-color:#E5C68B}
+.box.good .v{color:var(--good)}.box.bad .v{color:var(--bad)}.box.over .v{color:#7A4D00}
 .shifts{display:grid;gap:3px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .shifts>div{padding:16px 20px;background:var(--tint)}
 .shifts>div:nth-child(1){border-radius:8px 0 0 8px;background:#EDF5F6}
@@ -150,7 +146,6 @@ nav{order:3;width:100%;border-top:1px solid var(--line2)}nav a{flex:1;justify-co
 #clsTable th:nth-child(3),#clsTable td:nth-child(3){padding-right:0}
 .res,.dres{padding:18px 16px 22px;}.res .ans{font-size:60px}
 .shifts>div{padding:12px}.shifts .n{font-size:34px}.shifts .n small{display:block;font-size:14px}
-.cmp{grid-template-columns:112px minmax(0,1fr)}
 main.wrap{padding-top:18px;padding-bottom:16px}
 body.annual{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 body.annual .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--deep);color:#fff;padding:10px 14px calc(10px + env(safe-area-inset-bottom));align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #4F8791}
@@ -262,13 +257,11 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 <div class="sheet sec">
 <h3>เทียบกับที่มีอยู่จริง</h3>
 <div class="cmp">
-<div><label for="currentStaff">คนทั้งหน่วยงาน</label><input id="currentStaff" type="number" inputmode="decimal" min="0" step="any" class="big"></div>
-<div role="status"><div class="v" id="gapV"></div><div class="s" id="gapS"></div></div>
-<div><label for="dutyStaff">ขึ้นเวรเฉลี่ย/วัน</label><input id="dutyStaff" type="number" inputmode="decimal" min="0" step="any" class="big"></div>
-<div role="status"><div class="v" id="prodV"></div><div class="s" id="prodS"></div></div>
+<div class="in"><label for="currentStaff">จำนวนคนที่มีอยู่จริง</label><input id="currentStaff" type="number" inputmode="decimal" min="0" step="any" class="big"></div>
+<div class="box" id="gapBox" role="status"><div class="s">ผลต่าง (Gap)</div><div class="v" id="gapV"></div><div class="s" id="gapS"></div></div>
+<div class="box" id="prodBox" role="status"><div class="s">Productivity</div><div class="v" id="prodV"></div><div class="s" id="prodS"></div></div>
 </div>
-<div class="gauge" id="gauge" aria-hidden="true" hidden><div class="trk"><div class="ok"></div><div class="pin" id="pin"></div></div><div class="tick"><span style="left:0">50%</span><span style="left:40%">90</span><span style="left:60%">110</span><span style="left:100%">150%</span></div></div>
-<p class="hint" style="margin-top:10px">ขึ้นเวรเฉลี่ย/วัน = จำนวนเวรที่ทำจริงทั้งเดือน ÷ จำนวนวันในเดือน</p>
+<p class="hint" id="prodHint" style="margin-top:10px"></p>
 </div>
 </div>
 </div>
@@ -318,7 +311,7 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 <div><dt>Benefit FTE 1.14</dt><dd>(2,080 + 288) ÷ 2,080 โดย 288 ชม. คือวันลาตามสิทธิ์ 36 วัน × 8 ชม. ปรับได้ตามสิทธิ์วันลาของแต่ละโรงพยาบาล เช่น โรงพยาบาลเอกชน</dd></div>
 <div><dt>ชั่วโมงใน 1 ปี</dt><dd>2,080 = 8 ชม. × 5 วัน × 52 สัปดาห์ และ 2,368 = 2,080 + 288</dd></div>
 <div><dt>สัดส่วนคนที่จัดได้</dt><dd>ใช้เมื่อมีข้อจำกัดด้านบุคลากร เช่น 70–80% ไม่ใช่ Productivity และไม่ได้รับรองความปลอดภัยของผู้ป่วยด้วยตัวเอง</dd></div>
-<div><dt>Productivity</dt><dd>ชม.ที่ผู้ป่วยต้องการ ÷ ชม.ที่พยาบาลขึ้นเวรจริง × 100</dd><dd>90–110% คนเหมาะสมกับงาน ต่ำกว่า 90% คนเกินงาน สูงกว่า 110% คนน้อยเกินไป</dd><dd class="src">กฤษดา แสวงดี (2545 : 31), อิชยา สุวรรณกุล (2567)</dd></div>
+<div><dt>Productivity</dt><dd>ชม.ที่ผู้ป่วยต้องการ ÷ ชม.ที่พยาบาลขึ้นเวรจริง × 100</dd><dd>โปรแกรมประมาณคนขึ้นเวรต่อวันจาก จำนวนคนที่มีอยู่จริง ÷ ค่าคงที่ ÷ Benefit FTE เพื่อหักวันหยุดและวันลา</dd><dd>90–110% คนเหมาะสมกับงาน ต่ำกว่า 90% คนเกินงาน สูงกว่า 110% คนน้อยเกินไป</dd><dd class="src">กฤษดา แสวงดี (2545 : 31), อิชยา สุวรรณกุล (2567)</dd></div>
 <div><dt>สัดส่วนเวรตามภาระงาน</dt><dd>IPD 40/30/30, ER 45/30/25, LR 50/25/25, OR/AN 70/20/10</dd><dd class="src">อิชยา สุวรรณกุล (2567)</dd></div>
 </dl></div>
 <div class="sheet sec"><h3>ชั่วโมงการพยาบาลตามประเภทผู้ป่วย Warstler (1970)</h3><table class="t"><thead><tr><th scope="col">ประเภท</th><th scope="col">ชม./คน/วัน</th></tr></thead><tbody id="warBody"></tbody></table></div>
@@ -430,7 +423,7 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
       }
 
       // ---------- ข้อมูลในหน้า ----------
-      const FIELDS = ['hospital', 'unitName', 'adc', 'nhppd', 'constant', 'benefit', 'workHours', 'staffPercentage', 'currentStaff', 'dutyStaff'];
+      const FIELDS = ['hospital', 'unitName', 'adc', 'nhppd', 'constant', 'benefit', 'workHours', 'staffPercentage', 'currentStaff'];
       const blank = () => ({ adc: '', constant: '1.4', benefit: '1.14', workHours: '7', staffPercentage: '0.7', method: 'class', wardType: '', shiftPreset: 'ipd', shiftPlan: { morning: 40, afternoon: 30, night: 30 } });
       let currentKey = '', legacyCode = '', dirty = false, myChart = null;
 
@@ -462,7 +455,7 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
           const fromTable = sum > 0 && num(d.adc) > 0 && Math.abs(sumH / num(d.adc) - num(d.nhppd)) < 0.006;
           d.method = w && w.hours === num(d.nhppd) ? 'tnmc' : fromTable || !num(d.nhppd) ? 'class' : 'manual';
           const daily = d.mode === 'daily' || (num(d.constant) === 1 && num(d.benefit) === 1);
-          if (daily) { d.dutyStaff = d.currentStaff; d.currentStaff = ''; }
+          if (daily) d.currentStaff = ''; // เดิมคือคนขึ้นเวรวันนั้น ไม่ใช่คนทั้งหน่วยงาน
           if (num(d.constant) === 1 && num(d.benefit) === 1) { d.constant = '1.4'; d.benefit = '1.14'; }
         }
         // ค่า NHPPD ที่เคยกรอกเอง แสดงตัวเลือกนี้เฉพาะข้อมูลเดิม
@@ -504,7 +497,9 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
           r.full = r.fte * 2368 / 2080;           // ขั้นที่ 5
           r.head = r.full * r.pct;
           if (d.currentStaff !== '') r.gap = num(d.currentStaff) - r.head;
-          if (num(d.dutyStaff) > 0 && r.load > 0) r.prod = Math.round(r.load / (num(d.dutyStaff) * r.w) * 100);
+          // คนทั้งหน่วยงานไม่ได้ขึ้นเวรทุกวัน จึงหักวันหยุด (ค่าคงที่) และวันลา (Benefit) ก่อนเทียบกับภาระงานต่อวัน
+          r.duty = num(d.currentStaff) / r.c / r.b;
+          if (r.duty > 0 && r.load > 0) r.prod = Math.round(r.load / (r.duty * r.w) * 100);
         }
         r.pcts = [d.shiftPlan.morning, d.shiftPlan.afternoon, d.shiftPlan.night].map(num);
         r.pctSum = r.pcts.reduce((a, x) => a + x, 0);
@@ -542,13 +537,14 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
         $('rVia1').textContent = `× ${r.c} × ${r.b} ÷ ${r.w}`;
         $('mL').textContent = `ต้องมีทั้งหน่วยงาน ที่ ${Math.round(r.pct * 100)}%`;
         const gt = r.ok && r.adc > 0 ? gapText(r) : null;
-        $('gapV').textContent = gt || dash; $('gapV').className = 'v ' + (gt ? r.gap < -0.1 ? 'bad' : 'good' : '');
-        $('gapS').textContent = gt ? `จากที่ต้องมี ${f2(r.head)} คน` : 'กรอกจำนวนคนทั้งหน่วยงาน';
-        const p = r.prod;
-        $('prodV').textContent = p === undefined ? dash : `Productivity ${p}%`;
-        $('prodV').className = 'v ' + (p === undefined ? '' : p > 110 ? 'bad' : p >= 90 ? 'good' : 'over');
-        $('prodS').textContent = p === undefined ? 'กรอกจำนวนคนที่ขึ้นเวรจริง' : prodText(p);
-        $('gauge').hidden = p === undefined; $('pin').style.left = Math.min(100, Math.max(0, (p || 0) - 50)) + '%';
+        $('gapV').textContent = gt ? f2(r.gap) : dash;
+        $('gapBox').className = 'box ' + (gt ? r.gap < -0.1 ? 'bad' : 'good' : '');
+        $('gapS').textContent = gt || 'กรอกจำนวนคน';
+        const p = gt ? r.prod : undefined;
+        $('prodV').textContent = p === undefined ? dash : p + '%';
+        $('prodBox').className = 'box ' + (p === undefined ? '' : p > 110 ? 'bad' : p >= 90 ? 'good' : 'over');
+        $('prodS').textContent = p === undefined ? 'กรอกจำนวนคน' : prodText(p);
+        $('prodHint').textContent = p === undefined ? '' : `Productivity เป็นค่าประมาณ: คน ${num(d.currentStaff)} คน เมื่อหักวันหยุดและวันลา ขึ้นเวรได้เฉลี่ย ${r.duty.toFixed(1)} คนต่อวัน`;
         // ส่วนที่ 3
         SHIFTS.forEach(([k], i) => { $('all_' + k).textContent = r.all ? r.all[i] : dash; });
         $('shPct').textContent = +r.pctSum.toFixed(2);
@@ -680,7 +676,7 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
           el('div', { className: 'top' }, el('h1', { textContent: 'รายงานการคำนวณอัตรากำลังพยาบาล' }), el('h2', { textContent: '(Nursing Workforce Calculation Report)' }), el('p', { textContent: 'วันที่พิมพ์: ' + x.date })),
           el('div', { className: 'who' }, el('div', {}, line('โรงพยาบาล', d.hospital)), el('div', {}, line('หอผู้ป่วย', d.unitName))),
           el('h3', { textContent: '1. ข้อมูลพื้นฐานและตัวแปร (Parameters)' }),
-          el('div', { className: 'par' }, cell('ADC/Census', r.adc), cell('NHPPD', f2(r.nh)), cell('Constant', r.c), cell('Benefit FTE', r.b), cell('ชม.ทำงาน/วัน', r.w), cell('Staffing %', x.pct), cell('Productivity จริง', x.prod)),
+          el('div', { className: 'par' }, cell('ADC/Census', r.adc), cell('NHPPD', f2(r.nh)), cell('Constant', r.c), cell('Benefit FTE', r.b), cell('ชม.ทำงาน/วัน', r.w), cell('Staffing %', x.pct), cell('Productivity (ประมาณ)', x.prod)),
           el('h3', { textContent: '2. ผลลัพธ์การคำนวณ (Results)' }),
           el('div', { className: 'out' }, el('div', {}, el('span', { textContent: 'ความต้องการ (Full Requirement)' }), el('b', { textContent: f2(r.fte) }), el('span', { textContent: 'FTE' })),
             el('div', { className: 'main' }, el('span', { textContent: `จำนวนคน (Headcount) ที่ ${x.pct}` }), el('b', { textContent: f2(r.head) }), el('span', { textContent: 'คน' }))),
@@ -700,7 +696,7 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
         const x = reportData(), { d, r } = x, n2 = v => Number(f2(v));
         const rows = [['Nursing Workforce Calculation Report'], ['Date', x.date], ['Hospital', d.hospital || '-'], ['Unit Name', d.unitName || '-'], [],
           ['Parameters', 'Value'], ['ADC / Census', r.adc], ['NHPPD', n2(r.nh)], ['Constant', r.c], ['Benefit', r.b], ['Work Hours / Day', r.w], ['Staffing %', x.pct], [],
-          ['Results', 'Value'], ['FTE (100%)', n2(r.fte)], [`Required Headcount (${x.pct})`, n2(r.head)], ['Current Staff', d.currentStaff === '' ? '-' : num(d.currentStaff)], ['Gap (Diff)', r.gap === undefined ? '-' : n2(r.gap)], ['Real Productivity', x.prod], [], ...CREDITS.map(t => [t])];
+          ['Results', 'Value'], ['FTE (100%)', n2(r.fte)], [`Required Headcount (${x.pct})`, n2(r.head)], ['Current Staff', d.currentStaff === '' ? '-' : num(d.currentStaff)], ['Gap (Diff)', r.gap === undefined ? '-' : n2(r.gap)], ['Productivity (estimated)', x.prod], [], ...CREDITS.map(t => [t])];
         const ws = XLSX.utils.aoa_to_sheet(rows);
         ws['!cols'] = [{ wch: 30 }, { wch: 38 }];
         const wb = XLSX.utils.book_new();
@@ -748,7 +744,7 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
       }
 
       // ---------- ตั้งค่า / ติดตั้งแอป ----------
-      const APP_VERSION = '8 (28 ธ.ค. 2569)'; // แก้พร้อมกับ CACHE_NAME ใน sw.js
+      const APP_VERSION = '9 (28 ธ.ค. 2569)'; // แก้พร้อมกับ CACHE_NAME ใน sw.js
       let deferredPrompt = null;
       let justInstalled = false;
 
