@@ -161,20 +161,21 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 @media (max-width:760px){.g-adc{grid-template-columns:minmax(0,1fr)}.g-5 .qty input{width:54px}.shifts .tm{font-size:14px;letter-spacing:-.01em}}
 @media (max-width:360px){.shifts>div{padding:10px 8px}.acts .btn{padding:0 10px}}
 /* รายงาน PDF */
-#report{width:190mm;background:#fff;color:#000;font-size:13px;line-height:1.35}
-#report h1{font-size:20px;text-align:center}
-#report .sub{text-align:center;margin-bottom:10px}
-#report h2{font-size:15px;margin:12px 0 4px;border-bottom:1.5px solid #000;padding-bottom:3px}
-#report table{width:100%;border-collapse:collapse}
-#report td,#report th{border:1px solid #999;padding:3px 7px 4px;text-align:left;vertical-align:top;font-weight:400}
-#report th{background:#EEF3F4;font-weight:600}
-#report .n{text-align:right;white-space:nowrap}
-#report .key td{font-weight:700;background:#D6E8EB}
-#report .rn{margin-top:5px;font-size:12px}
-#report .sign{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin:38px 20px 0;text-align:center}
-#report .sign div{border-top:1px solid #000;padding-top:5px}
-#report .p2 th:nth-child(1){width:47%}#report .p2 th:nth-child(3){width:27%}
-#report .cr{margin-top:14px;border-top:1px solid #999;padding-top:6px;text-align:center;font-size:11.5px}
+#report{width:190mm;background:#fff;color:#000;font-size:15px;line-height:1.5;padding:16px}
+#report .top{text-align:center;border-bottom:2px solid #000;padding-bottom:14px;margin-bottom:22px}
+#report h1{font-size:25px;margin-bottom:4px}#report h2{font-size:18px;font-weight:400}#report .top p{margin-top:6px;color:#4B5563}
+#report .who{display:flex;justify-content:space-between;gap:24px;margin-bottom:24px}#report .who>div:last-child{text-align:right}
+#report h3{font-size:17px;border-bottom:1px solid #9CA3AF;padding-bottom:5px;margin:0 0 10px}
+#report .par{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;background:#F9FAFB;border:1px solid #D1D5DB;border-radius:4px;padding:14px;margin-bottom:26px}
+#report .par span{display:block;font-size:13px;color:#4B5563}#report .par b{font-size:19px}
+#report .out{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:26px;text-align:center}
+#report .out>div{border:1px solid #D1D5DB;border-radius:4px;padding:16px}#report .out .main{background:#F9FAFB}
+#report .out span{display:block;color:#4B5563}#report .out b{display:block;font-size:34px;line-height:1.3}#report .out .main b{font-size:40px;line-height:1.1}
+#report .gap{display:flex;justify-content:space-between;background:#F9FAFB;border:1px solid #D1D5DB;border-radius:4px;padding:16px}
+#report .gap>div:last-child{text-align:right}#report .gap>div:last-child b{font-size:26px;line-height:1.3}
+#report .sign{display:grid;grid-template-columns:1fr 1fr;gap:70px;margin:90px 24px 0;text-align:center}
+#report .sign div{border-top:1px solid #000;padding-top:8px}
+#report .cr{margin-top:36px;border-top:1px solid #D1D5DB;padding-top:10px;text-align:center;font-size:13px;color:#4B5563}
 </style>
 </head>
 <body class="annual">
@@ -723,23 +724,10 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
       const CREDITS = ['ผู้ตรวจสอบโปรแกรม : อาจารย์อิชยา สุวรรณกุล', 'พัฒนาโดย พว.วิษณุกรณ์ โอยา (รพ.ชลบุรี)', 'ผลงานลิขสิทธิ์เลขที่ ว1.000136 กรมทรัพย์สินทางปัญญา'];
       function reportData() {
         const d = collect(), r = compute(d), w = r.ward;
-        const n2 = x => Number(f2(x)), pct = Math.round(r.pct * 100) + '%';
-        const part2 = [['ผู้ป่วยเฉลี่ยต่อวัน (ADC)', r.adc, 'คน/วัน'], ['วิธีหา NHPPD', METHOD_NAME[d.method], '']];
-        if (d.method === 'class') WARSTLER.forEach(([i, name, h]) => part2.push([`ผู้ป่วยประเภท ${i} ${name} (${h} ชม.)`, num(d.nhppdTable['pt_' + i]), 'คน']));
-        part2.push(['NHPPD', n2(r.nh), 'ชม.'], ['ค่าคงที่ (7 ÷ 5 วัน)', r.c, ''], ['Benefit FTE', r.b, ''], ['ชั่วโมงทำงานต่อวัน', r.w, 'ชม.'],
-          ['FTE = ADC × NHPPD × ค่าคงที่ × Benefit ÷ ชม.ทำงาน', n2(r.fte), 'FTE'], ['คนทั้งหน่วยงานเต็มกรอบ = FTE × 2,368 ÷ 2,080', n2(r.full), 'คน'], [`ต้องมีพยาบาลทั้งหน่วยงาน ที่ ${pct}`, n2(r.head), 'คน', true]);
-        if (r.gap !== undefined) part2.push(['คนทั้งหน่วยงานที่มีอยู่จริง', num(d.currentStaff), 'คน'], ['ผลต่าง', n2(r.gap), gapText(r)]);
-        if (r.prod !== undefined) part2.push(['คนขึ้นเวรเฉลี่ยต่อวัน', num(d.dutyStaff), 'คน'], ['Productivity (%)', r.prod, prodText(r.prod)]);
-        const notes = [];
-        if (r.rnReady) notes.push(`รวม RN ขึ้นเวร ${r.rnDay} คนต่อวัน เมื่อคิดวันหยุดและวันลา ต้องมี RN ทั้งหน่วยงานอย่างน้อย ${f2(r.rnAll)} คน (${r.rnDay} × ${r.c} × ${r.b})`);
-        notes.push('ช่อง "แบ่งคนทั้งหน่วยงาน" ยังไม่หักคนที่หยุดหรือลาในวันนั้น');
-        notes.push('อ้างอิง: Brown (1999); Warstler (1970); กฤษดา แสวงดี (2545); สภาการพยาบาล (2548); อิชยา สุวรรณกุล (2567)');
-        return { d, r, notes, date: new Date().toLocaleDateString('th-TH', { dateStyle: 'long' }),
-          part1: [['โรงพยาบาล', d.hospital || '-'], ['หอผู้ป่วย', d.unitName || '-'], ['รหัสหน่วยงาน', d.code || '-'], ['ระดับโรงพยาบาล', LEVELS[$('level').value]], ['ประเภทหอผู้ป่วย', w ? w.name : '-'], ['RN : ผู้ป่วย (สภาการพยาบาล)', w ? w.ratio : '-']],
-          part2, part3: SHIFTS.map(([, name, time], i) => [name, time, r.council[i].pt === null ? '-' : +r.council[i].pt.toFixed(1), r.council[i].rn ?? '-', r.pcts[i], r.all ? r.all[i] : '-']) };
+        return { d, r, date: new Date().toLocaleDateString('th-TH'), pct: Math.round(r.pct * 100) + '%',
+          ward: w ? `${w.name} (${w.level})` : '-', prod: r.prod === undefined ? '-' : r.prod + '%', gap: r.gap === undefined ? '-' : f2(r.gap) };
       }
-      const HEAD3 = ['เวร', 'เวลา', 'ผู้ป่วยในเวร', 'RN ขั้นต่ำ (สภาการพยาบาล)', 'สัดส่วน (%)', 'แบ่งคนทั้งหน่วยงาน'];
-      const sum3 = r => ['รวม', '', '', r.rnReady ? r.rnDay : '-', +r.pctSum.toFixed(2), r.all ? r.all.reduce((a, x) => a + x, 0) : '-'];
+
       const fileName = d => 'NWFC_' + ([d.hospital, d.unitName || d.code].filter(Boolean).join('_') || 'report').replace(/[^\p{L}\p{M}\p{N}._-]+/gu, '_').slice(0, 80);
 
       function readyToExport(lib) {
@@ -751,17 +739,19 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 
       async function generatePDF() {
         if (!readyToExport(window.html2pdf)) return;
-        const x = reportData(), tr = (cells, tag = 'td', cls = '') => el('tr', { className: cls }, ...cells.map(c => el(tag, { textContent: typeof c === 'number' ? c.toLocaleString('en-US', { maximumFractionDigits: 2 }) : c, className: typeof c === 'number' ? 'n' : '' })));
-        // ในกระดาษรวมผู้ป่วย 5 ประเภทไว้แถวเดียว ให้รายงานจบใน 1 หน้า
-        const types = x.part2.filter(p => p[0].startsWith('ผู้ป่วยประเภท'));
-        const short = x.part2.flatMap(p => !types.includes(p) ? [p] : p === types[0] ? [['ผู้ป่วยประเภท 5 / 4 / 3 / 2 / 1', types.map(t => t[1]).join(' / '), 'คน']] : []);
-        const pairs = []; for (let i = 0; i < x.part1.length; i += 2) pairs.push(el('tr', {}, ...[x.part1[i], x.part1[i + 1]].flatMap(([k, v]) => [el('th', { textContent: k }), el('td', { textContent: v })])));
+        const x = reportData(), { d, r } = x;
+        const line = (k, v) => el('p', {}, el('b', { textContent: k + ': ' }), v || '-');
+        const cell = (k, v) => el('div', {}, el('span', { textContent: k }), el('b', { textContent: v }));
         $('report').replaceChildren(
-          el('h1', { textContent: 'รายงานการคำนวณอัตรากำลังพยาบาล' }), el('div', { className: 'sub', textContent: `Nursing Workforce Calculation Report วันที่ ${x.date}` }),
-          el('h2', { textContent: 'ส่วนที่ 1 โรงพยาบาลและหอผู้ป่วย' }), el('table', {}, ...pairs),
-          el('h2', { textContent: 'ส่วนที่ 2 คำนวณอัตรากำลัง' }), el('table', { className: 'p2' }, tr(['รายการ', 'ค่า', 'หน่วย / แปลผล'], 'th'), ...short.map(([a, b, c, key]) => tr([a, b, c], 'td', key ? 'key' : ''))),
-          el('h2', { textContent: 'ส่วนที่ 3 แบ่งเวร เช้า บ่าย ดึก' }), el('table', {}, tr(HEAD3, 'th'), ...x.part3.map(c => tr(c)), tr(sum3(x.r), 'td', 'key')),
-          ...x.notes.map(t => el('p', { className: 'rn', textContent: t })),
+          el('div', { className: 'top' }, el('h1', { textContent: 'รายงานการคำนวณอัตรากำลังพยาบาล' }), el('h2', { textContent: '(Nursing Workforce Calculation Report)' }), el('p', { textContent: 'วันที่พิมพ์: ' + x.date })),
+          el('div', { className: 'who' }, el('div', {}, line('โรงพยาบาล', d.hospital), line('หน่วยงาน', d.unitName), line('รหัสหน่วยงาน', d.code)), el('div', {}, line('ประเภทหอผู้ป่วย', x.ward))),
+          el('h3', { textContent: '1. ข้อมูลพื้นฐานและตัวแปร (Parameters)' }),
+          el('div', { className: 'par' }, cell('ADC/Census', r.adc), cell('NHPPD', f2(r.nh)), cell('Constant', r.c), cell('Benefit FTE', r.b), cell('ชม.ทำงาน/วัน', r.w), cell('Staffing %', x.pct), cell('Productivity จริง', x.prod)),
+          el('h3', { textContent: '2. ผลลัพธ์การคำนวณ (Results)' }),
+          el('div', { className: 'out' }, el('div', {}, el('span', { textContent: 'ความต้องการ (Full Requirement)' }), el('b', { textContent: f2(r.fte) }), el('span', { textContent: 'FTE' })),
+            el('div', { className: 'main' }, el('span', { textContent: `จำนวนคน (Headcount) ที่ ${x.pct}` }), el('b', { textContent: f2(r.head) }), el('span', { textContent: 'คน' }))),
+          el('h3', { textContent: '3. การเปรียบเทียบ (Gap Analysis)' }),
+          el('div', { className: 'gap' }, el('div', {}, line('จำนวนคนที่มีอยู่จริง', d.currentStaff), line('จำนวนคนที่ต้องการ', f2(r.head))), el('div', {}, el('p', { textContent: 'ผลต่าง (Gap):' }), el('b', { textContent: x.gap }))),
           el('div', { className: 'sign' }, el('div', { textContent: 'ผู้จัดทำ/คำนวณ' }), el('div', { textContent: 'หัวหน้าหอผู้ป่วย/ผู้ตรวจสอบ' })),
           el('div', { className: 'cr' }, ...CREDITS.map(t => el('div', { textContent: t }))));
         toast('กำลังสร้าง PDF');
@@ -774,14 +764,14 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 
       function exportToExcel() {
         if (!readyToExport(window.XLSX)) return;
-        const x = reportData();
-        const rows = [['รายงานการคำนวณอัตรากำลังพยาบาล'], ['วันที่', x.date], [], ['ส่วนที่ 1 โรงพยาบาลและหอผู้ป่วย'], ...x.part1, [],
-          ['ส่วนที่ 2 คำนวณอัตรากำลัง'], ['รายการ', 'ค่า', 'หน่วย / แปลผล'], ...x.part2.map(p => p.slice(0, 3)), [],
-          ['ส่วนที่ 3 แบ่งเวร เช้า บ่าย ดึก'], HEAD3, ...x.part3, sum3(x.r), [], ...x.notes.map(t => [t]), [], ...CREDITS.map(t => [t])];
+        const x = reportData(), { d, r } = x, n2 = v => Number(f2(v));
+        const rows = [['Nursing Workforce Calculation Report'], ['Date', x.date], ['Hospital', d.hospital || '-'], ['Unit Name', d.unitName || '-'], ['Unit Code', d.code || '-'], ['Ward Type', x.ward], [],
+          ['Parameters', 'Value'], ['ADC / Census', r.adc], ['NHPPD', n2(r.nh)], ['Constant', r.c], ['Benefit', r.b], ['Work Hours / Day', r.w], ['Staffing %', x.pct], [],
+          ['Results', 'Value'], ['FTE (100%)', n2(r.fte)], [`Required Headcount (${x.pct})`, n2(r.head)], ['Current Staff', d.currentStaff === '' ? '-' : num(d.currentStaff)], ['Gap (Diff)', r.gap === undefined ? '-' : n2(r.gap)], ['Real Productivity', x.prod], [], ...CREDITS.map(t => [t])];
         const ws = XLSX.utils.aoa_to_sheet(rows);
-        ws['!cols'] = [48, 34, 26, 26, 14, 22].map(wch => ({ wch }));
+        ws['!cols'] = [{ wch: 30 }, { wch: 38 }];
         const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'รายงาน');
+        XLSX.utils.book_append_sheet(wb, ws, 'Report');
         XLSX.writeFile(wb, fileName(x.d) + '.xlsx');
         toast('สร้างรายงาน Excel แล้ว');
       }
@@ -831,7 +821,7 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
       }
 
       // ---------- ตั้งค่า / ติดตั้งแอป ----------
-      const APP_VERSION = '6 (28 ธ.ค. 2569)'; // แก้พร้อมกับ CACHE_NAME ใน sw.js
+      const APP_VERSION = '7 (28 ธ.ค. 2569)'; // แก้พร้อมกับ CACHE_NAME ใน sw.js
       let deferredPrompt = null;
       let justInstalled = false;
 
