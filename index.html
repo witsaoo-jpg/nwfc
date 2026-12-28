@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="NWFC">
 <link rel="icon" type="image/png" href="nurse-icon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -20,7 +20,7 @@
 :root{--ink:#16323A;--mute:#4A636A;--line:#C9D4D7;--line2:#D5DEE0;--edge:#8FA3A8;--page:#E9EEEF;--deep:#0B4550;--main:#0B5563;--tint:#D6E8EB;--tint2:#A9CDD3;--good:#1B6B53;--bad:#A6341B;--warn:#6B4300;--warnbg:#FDF1DA}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 'IBM Plex Sans Thai','Sarabun','Noto Sans Thai',sans-serif;-webkit-text-size-adjust:100%;padding-bottom:env(safe-area-inset-bottom)}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.6 'Anuphan','Noto Sans Thai','Sarabun',sans-serif;-webkit-text-size-adjust:100%;padding-bottom:env(safe-area-inset-bottom)}
 h1,h2,h3,p,dl,dd{margin:0}
 a{color:var(--main)}
 button,input,select{font:inherit;color:inherit}
@@ -29,8 +29,8 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}
 input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 input[readonly]{background:#EEF3F4;border-color:var(--line)}
 :focus-visible{outline:3px solid #E39A1F;outline-offset:2px}
-label,.lab{display:block;font-size:15px;font-weight:500;margin-bottom:6px}
-.hint{font-size:14px;color:var(--mute);margin-top:4px}
+label,.lab{display:block;font-size:16px;font-weight:500;margin-bottom:6px}
+.hint{font-size:15px;color:var(--mute);margin-top:4px}
 .btn{min-height:46px;padding:0 18px;font-weight:600;background:#fff;border:1px solid var(--edge);border-radius:6px;cursor:pointer}
 .btn:hover{background:#F3F7F8}
 .btn.pri{color:#fff;background:var(--main);border-color:var(--main)}
@@ -44,7 +44,7 @@ header{background:#fff;border-bottom:1px solid var(--line);padding-top:env(safe-
 .brand{display:flex;align-items:center;gap:12px;padding:12px 0;line-height:1.25}
 .brand img{width:42px;height:42px}
 .brand b{font-size:19px;display:block}
-.brand span{font-size:14px;color:var(--mute)}
+.brand span{font-size:15px;color:var(--mute)}
 nav{display:flex;align-self:stretch}
 nav a{display:flex;align-items:center;min-height:46px;padding:0 16px;font-weight:500;color:var(--mute);text-decoration:none;white-space:nowrap}
 nav a[aria-current=page]{color:var(--main);font-weight:600;box-shadow:inset 0 -3px 0 var(--main)}
@@ -55,11 +55,11 @@ nav a[aria-current=page]{color:var(--main);font-weight:600;box-shadow:inset 0 -3
 main.wrap{padding-top:24px;padding-bottom:32px}
 .part{margin-bottom:32px}
 .phead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:14px}
-.phead h2{font-size:24px;line-height:1.35;font-weight:700}
+.phead h2{font-size:26px;line-height:1.4;font-weight:600}
 .sheet{background:#fff;border:1px solid var(--line);border-radius:10px}
 .sec{padding:22px 26px}
 .sec+.sec{border-top:1px solid var(--line)}
-.sec h3{font-size:19px;font-weight:600;margin-bottom:14px}
+.sec h3{font-size:20px;line-height:1.45;font-weight:600;margin-bottom:14px}
 .grid{display:grid;gap:16px}
 .g-unit{grid-template-columns:repeat(2,minmax(0,1fr))}
 .shead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px}.shead>div{width:260px;max-width:100%}
@@ -74,30 +74,31 @@ table.t{border-collapse:collapse;width:100%}
 .t th,.t td{padding:7px 8px;border-bottom:1px solid var(--line2);text-align:right;font-variant-numeric:tabular-nums}
 .t th:first-child,.t td:first-child{text-align:left;padding-left:0}
 .t th:last-child,.t td:last-child{padding-right:0}
-.t thead th{font-size:14px;font-weight:500;color:var(--mute);vertical-align:bottom}
-.t tbody th{font-weight:500}
+.t thead th{font-size:15px;font-weight:500;color:var(--mute);vertical-align:bottom}
+.t tbody th{font-weight:400}
 .t tfoot th,.t tfoot td{font-weight:600;border-bottom:0;border-top:1px solid var(--ink)}
 .t tbody tr:last-child>*{border-bottom:0}
 .qty{display:flex;gap:6px;justify-content:flex-end}
 .qty input{width:84px;text-align:center;font-weight:600}
 .qty button{display:none;width:46px;height:46px;font-size:22px;border:0;border-radius:6px;background:var(--page);cursor:pointer}
 .qty button:last-child{background:var(--tint);color:var(--main)}
-.note{background:var(--warnbg);color:var(--warn);border-radius:6px;padding:10px 14px;font-size:15px}
+.mh{display:none;font-size:15px;color:var(--mute)}
+.note{background:var(--warnbg);color:var(--warn);border-radius:6px;padding:10px 14px;font-size:16px}
 .res{background:var(--deep);color:#fff;border-radius:10px;padding:22px 26px 26px}
 .res .q{font-size:18px;font-weight:500}
-.res .ans{font-size:72px;line-height:1.1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.res .ans small,.dres small{font-size:21px;font-weight:500;letter-spacing:0}
+.res .ans{font-size:72px;line-height:1.2;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.res .ans small,.dres small{font-size:21px;font-weight:400;letter-spacing:0}
 .res .chain{border-top:1px solid #4F8791;margin-top:14px;padding-top:14px}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;color:#C5DADD}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;color:#fff}
 .row b{font-size:21px;font-weight:600;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
-.via{margin:5px 0 5px 4px;padding:5px 0 5px 18px;border-left:2px solid #4F8791;font-size:15px;color:#C5DADD}
+.via{margin:0 0 12px;font-size:16px;color:#C5DADD}
 .via label{display:flex;align-items:center;gap:12px;margin:0;font-weight:400}
 .res select{background:var(--deep);border-color:#86B0B8;color:#fff}
 .cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .cmp .in{grid-column:1/-1}.cmp .in input{text-align:center;font-size:22px}
 .cmp .box{border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center;background:#F6F9F9}
 .cmp .v{font-size:28px;font-weight:700;line-height:1.35;font-variant-numeric:tabular-nums}
-.cmp .s{font-size:15px;color:var(--mute)}
+.cmp .s{font-size:16px;color:var(--mute)}
 .box.good{background:#E6F2ED;border-color:#A9D0C1}.box.bad{background:#FBE9E4;border-color:#E3B3A6}.box.over{background:var(--warnbg);border-color:#E5C68B}
 .box.good .v{color:var(--good)}.box.bad .v{color:var(--bad)}.box.over .v{color:#7A4D00}
 .shifts{display:grid;gap:3px;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -105,9 +106,9 @@ table.t{border-collapse:collapse;width:100%}
 .shifts>div:nth-child(1){border-radius:8px 0 0 8px;background:#EDF5F6}
 .shifts>div:nth-child(3){border-radius:0 8px 8px 0;background:var(--tint2)}
 .shifts .n{font-size:46px;line-height:1.15;font-weight:700}
-.shifts .n small{font-size:17px;font-weight:500}
+.shifts .n small{font-size:17px;font-weight:400}
 .shifts .nm{font-weight:600}
-.shifts .tm:first-of-type{white-space:nowrap}.shifts .tm{font-size:15px;color:#35525A}
+.shifts .tm:first-of-type{white-space:nowrap}.shifts .tm{font-size:16px;color:#35525A}
 .dres{background:var(--deep);color:#fff;border-radius:10px;padding:22px 26px 26px;margin-top:24px}
 .dres .ans{font-size:62px;line-height:1.15;font-weight:700;letter-spacing:-.02em}
 .dres select{background:var(--deep);border-color:#86B0B8;color:#fff}
@@ -116,9 +117,9 @@ table.t{border-collapse:collapse;width:100%}
 .dbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 32px}
 details summary{cursor:pointer;min-height:46px;display:flex;align-items:center;justify-content:space-between;list-style:none;font-size:19px;font-weight:600;padding:8px 26px}
 details summary::-webkit-details-marker{display:none}details summary::after{content:'เปิดดู';font-size:16px;color:var(--main)}details[open] summary::after{content:'ปิด'}
-dl.f{display:grid;gap:14px}dl.f dt{font-weight:600}dl.f dd.src{font-size:15px;color:var(--mute)}
+dl.f{display:grid;gap:14px}dl.f dt{font-weight:600}dl.f dd.src{font-size:16px;color:var(--mute)}
 .scroll{overflow-x:auto}
-footer{padding:8px 24px 36px;text-align:center;font-size:15px;color:var(--mute);line-height:1.7}
+footer{padding:8px 24px 36px;text-align:center;font-size:16px;color:var(--mute);line-height:1.7}
 footer img{margin-top:12px;max-width:100%}
 .mbar{display:none}
 dialog{width:min(30rem,calc(100vw - 1.5rem));max-height:90vh;margin:auto;padding:0;border:0;border-radius:10px;color:var(--ink)}
@@ -127,11 +128,11 @@ dialog::backdrop{background:rgba(11,42,49,.6)}
 .dh h2{font-size:19px}
 .dh button{border:0;background:none}
 .dsec{padding:18px 20px}.dsec+.dsec{border-top:1px solid var(--line)}
-.dsec h3{font-size:17px;margin-bottom:4px}.dsec p,.dsec li{font-size:15px}
+.dsec h3{font-size:17px;margin-bottom:4px}.dsec p,.dsec li{font-size:16px}
 .dsec .btn{width:100%;margin-top:12px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .urow{display:flex;align-items:center;gap:8px;padding:10px 20px;border-bottom:1px solid var(--line2)}
-.urow .nm{flex:1;min-width:0}.urow .nm b{display:block;font-weight:600}.urow .nm span{font-size:14px;color:var(--mute)}
+.urow .nm{flex:1;min-width:0}.urow .nm b{display:block;font-weight:600}.urow .nm span{font-size:15px;color:var(--mute)}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:12px 20px;z-index:50;max-width:calc(100vw - 32px)}
 @media (max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){
@@ -142,22 +143,23 @@ nav{order:3;width:100%;border-top:1px solid var(--line2)}nav a{flex:1;justify-co
 .g-4{grid-template-columns:repeat(2,minmax(0,1fr))}.g-5{grid-template-columns:minmax(0,1fr)}
 .g-5>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}.g-5 label{margin:0}.g-5 .hint{margin:0;grid-row:2}.g-5 .qty{grid-row:1/3;grid-column:2}
 .qty button{display:block}.qty input{width:54px;padding:0}
-#clsTable th:nth-child(4),#clsTable td:nth-child(4){display:none}
+#clsTable th:nth-child(4),#clsTable td:nth-child(4),#clsTable th:nth-child(2):not([scope=row]),#clsTable td:nth-child(2){display:none}
+.mh{display:block}
 #clsTable th:nth-child(3),#clsTable td:nth-child(3){padding-right:0}
 .res,.dres{padding:18px 16px 22px;}.res .ans{font-size:60px}
-.shifts>div{padding:12px}.shifts .n{font-size:34px}.shifts .n small{display:block;font-size:14px}
+.shifts>div{padding:12px}.shifts .n{font-size:34px}.shifts .n small{display:block;font-size:15px}
 main.wrap{padding-top:18px;padding-bottom:16px}
 body.annual{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 body.annual .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--deep);color:#fff;padding:10px 14px calc(10px + env(safe-area-inset-bottom));align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #4F8791}
-.mbar .l{font-size:14px;color:#C5DADD}.mbar .r{font-size:27px;line-height:1.15;font-weight:700}
+.mbar .l{font-size:15px;color:#C5DADD}.mbar .r{font-size:27px;line-height:1.15;font-weight:700}
 .mbar a{display:flex;align-items:center;min-height:46px;padding:0 16px;border-radius:6px;background:#fff;color:var(--deep);font-weight:600;text-decoration:none;white-space:nowrap}
 body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 }
 .g-5 .qty{justify-content:stretch}.g-5 .qty input{width:100%;font-size:19px}
-@media (max-width:760px){.g-adc{grid-template-columns:minmax(0,1fr)}.g-5 .qty input{width:54px}.shifts .tm{font-size:14px;letter-spacing:-.01em}}
+@media (max-width:760px){.g-adc{grid-template-columns:minmax(0,1fr)}.g-5 .qty input{width:54px}.shifts .tm{font-size:15px;letter-spacing:-.01em}}
 @media (max-width:360px){.shifts>div{padding:10px 8px}.acts .btn{padding:0 10px}}
 /* รายงาน PDF */
-#report{width:190mm;background:#fff;color:#000;font-size:15px;line-height:1.5;padding:16px}
+#report{font-variant-numeric:tabular-nums;width:190mm;background:#fff;color:#000;font-size:16px;line-height:1.5;padding:16px}
 #report .top{text-align:center;border-bottom:2px solid #000;padding-bottom:14px;margin-bottom:22px}
 #report h1{font-size:25px;margin-bottom:4px}#report h2{font-size:18px;font-weight:400}#report .top p{margin-top:6px;color:#4B5563}
 #report .who{display:flex;justify-content:space-between;gap:24px;margin-bottom:24px}#report .who>div:last-child{text-align:right}
@@ -247,11 +249,12 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 <div class="ans"><span id="rHead"></span> <small>คน</small></div>
 <div class="chain">
 <div class="row"><span>ภาระงานต่อวัน</span><b id="rLoad"></b></div>
-<div class="via" id="rVia1"></div>
+<div class="via" id="rVia0"></div>
 <div class="row"><span>ขั้นที่ 4 อัตรากำลังที่ต้องการ</span><b id="rFte"></b></div>
+<div class="via" id="rVia1"></div>
+<div class="row"><span>ขั้นที่ 5 เต็มกรอบ 100%</span><b id="rFull"></b></div>
 <div class="via">× 2,368 ÷ 2,080</div>
-<div class="row"><span>ขั้นที่ 5 คนทั้งหน่วยงาน เต็มกรอบ</span><b id="rFull"></b></div>
-<div class="via"><label for="staffPercentage">× สัดส่วนคนที่จัดได้ <select id="staffPercentage" style="width:106px"><option value="1">100%</option><option value="0.9">90%</option><option value="0.8">80%</option><option value="0.75">75%</option><option value="0.7">70%</option><option value="0.6">60%</option></select></label></div>
+<div class="via" style="margin:0"><label for="staffPercentage">× สัดส่วนคนที่จัดได้ <select id="staffPercentage" style="width:106px"><option value="1">100%</option><option value="0.9">90%</option><option value="0.8">80%</option><option value="0.75">75%</option><option value="0.7">70%</option><option value="0.6">60%</option></select></label></div>
 </div>
 </div>
 <div class="sheet sec">
@@ -403,7 +406,9 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 
       function buildPage() {
         WARSTLER.forEach(([i, name, h]) => {
-          $('clsBody').append(el('tr', {}, th(`${i} ${name}`), td(h.toFixed(1)), td(stepper('pt_' + i, name)), el('td', { id: 'sum_' + i })));
+          const head = th(`${i} ${name}`);
+          head.append(el('span', { className: 'mh', textContent: `${h} ชม./คน` }));
+          $('clsBody').append(el('tr', {}, head, td(h.toFixed(1)), td(stepper('pt_' + i, name)), el('td', { id: 'sum_' + i })));
           const lab = el('label', { textContent: `${i} ${name}`, htmlFor: 'd_pt_' + i });
           $('dBody').append(el('div', {}, lab, el('div', { className: 'hint', textContent: `${h} ชม./คน` }), stepper('d_pt_' + i, name)));
           $('warBody').append(el('tr', {}, th(`${i} ${name}`), td(h.toFixed(1))));
@@ -507,7 +512,7 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
         return r;
       }
       const gapText = r => r.gap === undefined ? null : r.gap < -0.1 ? `ขาด ${f2(-r.gap)} คน` : r.gap > 0.1 ? `เกิน ${f2(r.gap)} คน` : 'พอดีตามที่คำนวณ';
-      const prodText = p => p > 110 ? 'คนน้อยเกินไป (> 110%)' : p >= 90 ? 'คนเหมาะสมกับงาน (90–110%)' : 'คนเกินงาน (< 90%)';
+      const prodText = p => p > 110 ? 'คนน้อยเกินไป (>110%)' : p >= 90 ? 'คนเหมาะสมกับงาน (90–110%)' : 'คนเกินงาน (<90%)';
       const METHOD_NAME = { class: 'จำแนกประเภทผู้ป่วย (Warstler, 1970)', tnmc: 'เกณฑ์ขั้นต่ำสภาการพยาบาล (2548)', manual: 'กรอกเอง (ข้อมูลเดิม)' };
 
       // ---------- แสดงผล ----------
@@ -532,8 +537,9 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
         show('paramWarning', r.w > 0 && r.c > 0 && r.b > 0 ? '' : 'ค่าคงที่ Benefit FTE และชั่วโมงทำงาน ต้องมากกว่า 0');
         // ผล
         const put = (id, v, unit = '') => { $(id).textContent = r.ok ? v + unit : dash; };
-        put('rHead', r.ok && f2(r.head)); put('mHead', r.ok && f2(r.head)); put('rLoad', r.ok && r.load.toFixed(1), ' ชม.');
+        put('rHead', r.ok && f2(r.head)); put('mHead', r.ok && f2(r.head)); put('rLoad', r.ok && f2(r.load), ' ชม.');
         put('rFte', r.ok && f2(r.fte), ' FTE'); put('rFull', r.ok && f2(r.full), ' คน');
+        $('rVia0').textContent = r.nh === null ? '' : `${r.adc} คน × ${f2(r.nh)} ชม.`;
         $('rVia1').textContent = `× ${r.c} × ${r.b} ÷ ${r.w}`;
         $('mL').textContent = `ต้องมีทั้งหน่วยงาน ที่ ${Math.round(r.pct * 100)}%`;
         const gt = r.ok && r.adc > 0 ? gapText(r) : null;
@@ -744,7 +750,7 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
       }
 
       // ---------- ตั้งค่า / ติดตั้งแอป ----------
-      const APP_VERSION = '9 (28 ธ.ค. 2569)'; // แก้พร้อมกับ CACHE_NAME ใน sw.js
+      const APP_VERSION = '10 (28 ธ.ค. 2569)'; // แก้พร้อมกับ CACHE_NAME ใน sw.js
       let deferredPrompt = null;
       let justInstalled = false;
 
