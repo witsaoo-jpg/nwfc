@@ -1,6 +1,6 @@
 // เปลี่ยนเลขเวอร์ชันทุกครั้งที่แก้ไฟล์ในระบบ
 const CACHE_PREFIX = 'nurse-app-';
-const CACHE_NAME = CACHE_PREFIX + 'v12';
+const CACHE_NAME = CACHE_PREFIX + 'v13';
 const urlsToCache = [
   './',
   './index.html',

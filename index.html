@@ -6,7 +6,8 @@
 <title>NWFC คำนวณอัตรากำลังพยาบาล</title>
 <meta name="description" content="โปรแกรมคำนวณอัตรากำลังพยาบาลตามภาระงาน (Nursing Workforce Calculation System)">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0B4550">
+<meta name="theme-color" content="#000000">
+<script>try{if(localStorage.getItem('nwfc_theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="NWFC">
@@ -159,6 +160,55 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 .g-5 .qty{justify-content:stretch}.g-5 .qty input{width:100%;font-size:19px}
 @media (max-width:760px){.g-adc{grid-template-columns:minmax(0,1fr)}.g-5 .qty input{width:54px}.shifts .tm{font-size:15px;letter-spacing:-.01em}}
 @media (max-width:360px){.shifts>div{padding:10px 8px}.acts .btn{padding:0 10px}}
+/* ---------- หน้าตาแบบจอมอนิเตอร์ผู้ป่วย: มืด (ค่าเริ่มต้น) และสว่าง ---------- */
+:root{color-scheme:dark;--bg0:#000;--ink:#EAF5EF;--mute:#9DB3A8;--line:#22302A;--line2:#1C2823;--edge:#5C7D6D;--main:#3DFFA2;--halo:rgba(61,255,162,.45);--num:#3DFFA2;--glass:#0A110E;--field:#0E1814;--hov:#17261F;--page:#17261F;--cta:#3DFFA2;--ctaink:#00210F;--rad:10px;--sky:radial-gradient(70% 40% at 75% 0,rgba(30,140,90,.22),transparent 75%),#000;--panel:#040A07;--pline:#24704D;--pglow:0 0 46px -6px rgba(61,255,162,.4);--bad:#FF8D7A;--badbg:#25100C;--badln:#8A392B;--badglow:rgba(255,100,70,.25);--good:#3DFFA2;--goodbg:#0A2317;--goodln:#24704D;--goodglow:rgba(61,255,162,.25);--warn:#FFD84A;--warnbg:#231C06;--warnln:#6E5A14;--s1:#3DFFA2;--s2:#4FD8FF;--s3:#FFD84A;--cg:100%;--ecg:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27560%27%20height%3D%2790%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27g%27%20x%3D%27-10%25%27%20y%3D%27-60%25%27%20width%3D%27120%25%27%20height%3D%27220%25%27%3E%3CfeGaussianBlur%20stdDeviation%3D%274%27/%3E%3C/filter%3E%3C/defs%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%233DFFA2%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M0%2055%20l22%200%20l6%20-8%20l7%208%20l10%200%20l5%207%20l8%20-48%20l9%2056%20l6%20-15%20l14%200%20l9%20-12%20l11%2012%20l33%200%20l22%200%20l6%20-8%20l7%208%20l10%200%20l5%207%20l8%20-48%20l9%2056%20l6%20-15%20l14%200%20l9%20-12%20l11%2012%20l33%200%20l22%200%20l6%20-8%20l7%208%20l10%200%20l5%207%20l8%20-48%20l9%2056%20l6%20-15%20l14%200%20l9%20-12%20l11%2012%20l33%200%20l22%200%20l6%20-8%20l7%208%20l10%200%20l5%207%20l8%20-48%20l9%2056%20l6%20-15%20l14%200%20l9%20-12%20l11%2012%20l33%200%27%20stroke-width%3D%275%27%20opacity%3D%27.6%27%20filter%3D%27url%28%23g%29%27/%3E%3Cpath%20d%3D%27M0%2055%20l22%200%20l6%20-8%20l7%208%20l10%200%20l5%207%20l8%20-48%20l9%2056%20l6%20-15%20l14%200%20l9%20-12%20l11%2012%20l33%200%20l22%200%20l6%20-8%20l7%208%20l10%200%20l5%207%20l8%20-48%20l9%2056%20l6%20-15%20l14%200%20l9%20-12%20l11%2012%20l33%200%20l22%200%20l6%20-8%20l7%208%20l10%200%20l5%207%20l8%20-48%20l9%2056%20l6%20-15%20l14%200%20l9%20-12%20l11%2012%20l33%200%20l22%200%20l6%20-8%20l7%208%20l10%200%20l5%207%20l8%20-48%20l9%2056%20l6%20-15%20l14%200%20l9%20-12%20l11%2012%20l33%200%27%20stroke-width%3D%272.4%27/%3E%3C/g%3E%3C/svg%3E")}
+:root[data-theme=light]{color-scheme:light;--bg0:#EFF6F2;--ink:#0C2419;--mute:#48604F;--line:#CFDFD6;--line2:#DCE8E1;--edge:#7F9C8D;--main:#007A47;--halo:rgba(0,190,110,.32);--num:#007A47;--glass:#fff;--field:#fff;--hov:#E4F2EA;--page:#E4F2EA;--cta:#007A47;--ctaink:#fff;--sky:radial-gradient(60% 42% at 82% 0,rgba(60,230,150,.34),transparent 75%),radial-gradient(46% 40% at 0 60%,rgba(70,205,255,.20),transparent 75%),#EFF6F2;--panel:linear-gradient(180deg,#F1FFF8,#fff 60%);--pline:#7FD3AB;--pglow:0 6px 46px -6px rgba(0,190,110,.5);--bad:#B02A14;--badbg:#FFF1ED;--badln:#F0B5A8;--badglow:rgba(255,90,60,.2);--good:#00693D;--goodbg:#E9FBF2;--goodln:#93D9B7;--goodglow:rgba(0,190,110,.22);--warn:#6B4A00;--warnbg:#FFF6D9;--warnln:#E8CC78;--s1:#007A47;--s2:#006C94;--s3:#8A5A00;--cg:50%;--ecg:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27560%27%20height%3D%2790%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27g%27%20x%3D%27-10%25%27%20y%3D%27-60%25%27%20width%3D%27120%25%27%20height%3D%27220%25%27%3E%3CfeGaussianBlur%20stdDeviation%3D%274%27/%3E%3C/filter%3E%3C/defs%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%2300945A%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M0%2055%20l22%200%20l6%20-8%20l7%208%20l10%200%20l5%207%20l8%20-48%20l9%2056%20l6%20-15%20l14%200%20l9%20-12%20l11%2012%20l33%200%20l22%200%20l6%20-8%20l7%208%20l10%200%20l5%207%20l8%20-48%20l9%2056%20l6%20-15%20l14%200%20l9%20-12%20l11%2012%20l33%200%20l22%200%20l6%20-8%20l7%208%20l10%200%20l5%207%20l8%20-48%20l9%2056%20l6%20-15%20l14%200%20l9%20-12%20l11%2012%20l33%200%20l22%200%20l6%20-8%20l7%208%20l10%200%20l5%207%20l8%20-48%20l9%2056%20l6%20-15%20l14%200%20l9%20-12%20l11%2012%20l33%200%27%20stroke-width%3D%275%27%20opacity%3D%27.35%27%20filter%3D%27url%28%23g%29%27/%3E%3Cpath%20d%3D%27M0%2055%20l22%200%20l6%20-8%20l7%208%20l10%200%20l5%207%20l8%20-48%20l9%2056%20l6%20-15%20l14%200%20l9%20-12%20l11%2012%20l33%200%20l22%200%20l6%20-8%20l7%208%20l10%200%20l5%207%20l8%20-48%20l9%2056%20l6%20-15%20l14%200%20l9%20-12%20l11%2012%20l33%200%20l22%200%20l6%20-8%20l7%208%20l10%200%20l5%207%20l8%20-48%20l9%2056%20l6%20-15%20l14%200%20l9%20-12%20l11%2012%20l33%200%20l22%200%20l6%20-8%20l7%208%20l10%200%20l5%207%20l8%20-48%20l9%2056%20l6%20-15%20l14%200%20l9%20-12%20l11%2012%20l33%200%27%20stroke-width%3D%272.4%27/%3E%3C/g%3E%3C/svg%3E")}
+html{background:var(--bg0)}
+body{background:none}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:var(--sky)}
+header,.sheet,dialog,.dh,.menu{background:var(--glass)}
+nav a[aria-current=page]{box-shadow:inset 0 -3px 0 var(--main),inset 0 -22px 22px -20px var(--main)}
+input,select{background:var(--field)}
+select option{background:var(--glass);color:var(--ink)}
+input[readonly]{background:transparent}
+:focus-visible{outline:3px solid var(--s2);box-shadow:0 0 18px var(--halo)}
+.btn{background:var(--field)}.btn:hover{background:var(--hov)}
+.btn.pri{background:var(--cta);color:var(--ctaink);border-color:transparent;box-shadow:0 0 20px var(--halo)}.btn.pri:hover{background:var(--cta);filter:brightness(1.08)}
+.t tfoot th,.t tfoot td{border-top-color:var(--main)}
+.qty button,.qty button:last-child{background:var(--hov);color:var(--main)}
+.note{border:1px solid var(--warnln)}
+.res,.dres{background:var(--panel);border:1px solid var(--pline);box-shadow:var(--pglow);color:var(--ink);overflow:hidden}
+.res .chain{border-color:var(--line);margin-top:0}
+.row,.row b{color:var(--ink)}
+.via,.dhint,.dpick label,.dbar label,#dVia,#dNote{color:var(--mute)!important}
+.res select,.dres select,.dpick input{background:var(--field);border-color:var(--edge);color:var(--ink)}
+.ans{color:var(--num)}.ans span{text-shadow:0 0 26px var(--halo),0 0 60px var(--halo)}.res .ans small,.dres .ans small{color:var(--mute)}
+.res .ans{font-size:clamp(76px,7.6vw,104px);line-height:1.1}
+.res .ans::after{content:'';display:block;height:90px;margin:2px -26px 0;background:var(--ecg) 0 0/560px 90px repeat-x}
+.res.beat .ans::after{animation:beat 1.4s ease-out}
+@keyframes beat{from{background-position:560px 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.res.beat .ans::after{animation:none}}
+#rLoad{color:var(--s1)}#rFte{color:var(--s2)}#rFull{color:var(--s3)}
+.cmp .box{background:var(--field)}
+.cmp .box.bad{background:var(--badbg);border-color:var(--badln);box-shadow:0 0 22px var(--badglow)}
+.cmp .box.good{background:var(--goodbg);border-color:var(--goodln);box-shadow:0 0 22px var(--goodglow)}
+.cmp .box.over{background:var(--warnbg);border-color:var(--warnln)}.box.over .v{color:var(--warn)}
+.shifts{gap:14px}
+.shifts>div:nth-child(n),.dres .shifts>div:nth-child(n){background:var(--field);color:var(--ink);border:1px solid var(--c);border-radius:8px;box-shadow:0 0 24px -4px color-mix(in srgb,var(--c) var(--cg),transparent)}
+.shifts>div:nth-child(1){--c:var(--s1)}.shifts>div:nth-child(2){--c:var(--s2)}.shifts>div:nth-child(3){--c:var(--s3)}
+.shifts .n{color:var(--c);text-shadow:0 0 22px color-mix(in srgb,var(--c) var(--cg),transparent)}
+.shifts .n small{text-shadow:none}.shifts .n small,.shifts .tm{color:var(--mute)}
+#toast{background:var(--ink);color:var(--bg0);box-shadow:0 0 24px var(--halo)}
+dialog{border:1px solid var(--pline);box-shadow:var(--pglow)}dialog::backdrop{background:rgba(0,10,5,.7)}
+.menu{border-color:var(--pline);box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.brand img{border-radius:50%}
+#themeBtn .sun{display:none}:root[data-theme=light] #themeBtn .sun{display:block}:root[data-theme=light] #themeBtn .moon{display:none}
+@media (max-width:760px){.shifts{gap:8px}.shifts>div:nth-child(n),.dres .shifts>div:nth-child(n){padding:12px 9px}.shifts .tm{white-space:nowrap;letter-spacing:-.03em}
+.res .ans{font-size:88px}.res .ans::after{margin:0 -16px}
+body.annual .mbar{background:var(--glass);color:var(--ink);border-color:var(--pline);box-shadow:0 -8px 30px -6px var(--halo)}.mbar .l{color:var(--mute)}.mbar .r{color:var(--num)}.mbar a{background:var(--cta);color:var(--ctaink)}}
+@media (min-width:761px) and (max-width:980px){.brand span{display:none}.bar{column-gap:12px}nav a{padding:0 10px}.acts .btn{padding:0 14px}.acts .icon{padding:0}}
+@media (max-width:440px){.brand{gap:8px}.acts{gap:5px}.acts .btn{padding:0 10px}.acts .icon{padding:0}}
+@media (max-width:380px){.brand b{display:none}.brand img{width:36px;height:36px}.acts .btn{padding:0 8px}.acts .icon{padding:0;width:44px}.res .ans{font-size:74px}.shifts .tm{white-space:normal}}
 /* รายงาน PDF */
 #report{font-variant-numeric:tabular-nums;width:190mm;background:#fff;color:#000;font-size:16px;line-height:1.5;padding:16px}
 #report .top{text-align:center;border-bottom:2px solid #000;padding-bottom:14px;margin-bottom:22px}
@@ -182,6 +232,7 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
 <div class="brand"><img src="nurse-icon.png" alt=""><div><b>NWFC</b><span>คำนวณอัตรากำลังพยาบาล</span></div></div>
 <nav aria-label="หน้าหลัก"><a href="#annual">แผนรายปี</a><a href="#daily">จัดเวรรายวัน</a><a href="#ref">สูตรและเกณฑ์</a></nav>
 <div class="acts">
+<button type="button" class="btn icon" id="themeBtn" onclick="setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light')"><svg class="moon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500z"></path></svg><svg class="sun" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.500v2.500M12 19v2.500M2.500 12h2.500M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M5.300 18.700l1.800-1.800M16.900 7.100l1.800-1.800"></path></svg></button>
 <button type="button" class="btn icon" onclick="openSettings()" aria-label="ตั้งค่า" title="ตั้งค่า"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path><circle cx="16" cy="7" r="2"></circle><circle cx="8" cy="17" r="2"></circle></svg></button>
 <button type="button" class="btn" id="exportMenuBtn" aria-expanded="false" aria-controls="exportMenu" onclick="toggleExport()">ส่งออก</button>
 <button type="button" class="btn pri" id="saveBtn" onclick="saveUnit()">บันทึก</button>
@@ -492,7 +543,10 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
         show('paramWarning', r.w > 0 && r.c > 0 && r.b > 0 ? '' : 'ค่าคงที่ Benefit FTE และชั่วโมงทำงาน ต้องมากกว่า 0');
         // ผล
         const put = (id, v, unit = '') => { $(id).textContent = r.ok ? v + unit : dash; };
-        put('rHead', r.ok && f2(r.head)); put('mHead', r.ok && f2(r.head)); put('rLoad', r.ok && f2(r.load), ' ชม.');
+        const before = $('rHead').textContent;
+        put('rHead', r.ok && f2(r.head));
+        if (before && before !== $('rHead').textContent) { $('result').classList.remove('beat'); void $('result').offsetWidth; $('result').classList.add('beat'); }
+        put('mHead', r.ok && f2(r.head)); put('rLoad', r.ok && f2(r.load), ' ชม.');
         put('rFte', r.ok && f2(r.fte), ' FTE'); put('rFull', r.ok && f2(r.full), ' คน');
         $('rVia0').textContent = `${r.adc} คน × ${f2(r.nh)} ชม.`;
         $('rVia1').textContent = `× ${r.c} × ${r.b} ÷ ${r.w}`;
@@ -611,10 +665,12 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
         const h = currentKey ? parseOr(localStorage.getItem(HIST_KEY + currentKey), []) : [];
         $('trendEmpty').hidden = h.length > 0; $('trendBox').hidden = $('clearHist').hidden = !h.length;
         if (!h.length || !$('trend').open || !window.Chart) return;
+        const css = getComputedStyle(document.documentElement), v = k => css.getPropertyValue(k).trim();
+        Chart.defaults.color = v('--mute'); Chart.defaults.borderColor = v('--line'); Chart.defaults.font.family = 'Anuphan, sans-serif'; Chart.defaults.font.size = 14;
         const line = (label, data, color, yAxisID) => ({ label, data, borderColor: color, backgroundColor: color, yAxisID, tension: 0.2 });
         myChart = new Chart($('trendChart'), {
           type: 'line',
-          data: { labels: h.map(x => x.date + (x.mode === 'daily' ? ' (รายวัน)' : '')), datasets: [line('ผู้ป่วยเฉลี่ย (ADC)', h.map(x => x.adc), '#C27A12', 'y'), line('คนที่ต้องมี', h.map(x => x.headcount), '#0B5563', 'y1')] },
+          data: { labels: h.map(x => x.date + (x.mode === 'daily' ? ' (รายวัน)' : '')), datasets: [line('ผู้ป่วยเฉลี่ย (ADC)', h.map(x => x.adc), v('--s3'), 'y'), line('คนที่ต้องมี', h.map(x => x.headcount), v('--s1'), 'y1')] },
           options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: { y: { beginAtZero: true, title: { display: true, text: 'ADC (คน/วัน)' } }, y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'คน' } } } }
         });
       }
@@ -679,6 +735,16 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
       }
       function toggleExport(open = $('exportMenu').hidden) { $('exportMenu').hidden = !open; $('exportMenuBtn').setAttribute('aria-expanded', open); }
 
+      // ---------- โทนมืด / สว่าง ----------
+      function setTheme(t) {
+        const light = t === 'light', name = light ? 'เปลี่ยนเป็นโทนมืด' : 'เปลี่ยนเป็นโทนสว่าง';
+        if (light) document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme;
+        try { localStorage.setItem('nwfc_theme', light ? 'light' : 'dark'); } catch (err) { /* ไม่มีที่เก็บ: ใช้ได้เฉพาะครั้งนี้ */ }
+        $('themeBtn').title = name; $('themeBtn').setAttribute('aria-label', name);
+        document.querySelector('meta[name=theme-color]').content = light ? '#FFFFFF' : '#000000';
+        drawTrend(); // กราฟใช้สีตามโทน
+      }
+
       // ---------- เปลี่ยนหน้า และเริ่มทำงาน ----------
       function showPage() {
         const page = { '#daily': 'daily', '#ref': 'ref' }[location.hash] || 'annual';
@@ -699,6 +765,7 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
           render(); setState(); drawTrend();
         };
         restore();
+        setTheme(document.documentElement.dataset.theme);
         $('form').addEventListener('input', e => {
           const id = e.target.id;
           if (id === 'd_staff') staffEdited = e.target.value !== '';
@@ -718,7 +785,7 @@ body.annual #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
       }
 
       // ---------- ตั้งค่า / ติดตั้งแอป ----------
-      const APP_VERSION = '12 (28 ธ.ค. 2569)'; // แก้พร้อมกับ CACHE_NAME ใน sw.js
+      const APP_VERSION = '13 (28 ธ.ค. 2569)'; // แก้พร้อมกับ CACHE_NAME ใน sw.js
       let deferredPrompt = null;
       let justInstalled = false;
 
