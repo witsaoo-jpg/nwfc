@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Nursing Workforce Calculation System (Plus Productivity)</title>
     
     <link rel="manifest" href="manifest.json">
@@ -11,7 +11,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     
     <link rel="icon" type="image/png" href="nurse-icon.png">
-    <link rel="apple-touch-icon" href="nurse-icon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="NWFC">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -37,28 +38,48 @@
 
         @keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
         .gap-alert { animation: pulse-red 2s infinite; }
+
+        input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+
+        /* เว้นขอบให้รอยบากและแถบสถานะเมื่อเปิดแบบแอป */
+        body {
+            padding-top: max(0.75rem, env(safe-area-inset-top)) !important;
+            padding-left: max(0.75rem, env(safe-area-inset-left)) !important;
+            padding-right: max(0.75rem, env(safe-area-inset-right)) !important;
+            padding-bottom: calc(3rem + env(safe-area-inset-bottom)) !important;
+        }
+        @media (max-width: 767px) {
+            /* 16px ขึ้นไป กัน iPhone ซูมหน้าจอเองตอนแตะช่องกรอก */
+            input:not(.text-2xl):not(.text-xl), select { font-size: 16px !important; min-height: 44px; }
+            .text-\[10px\] { font-size: 12px !important; }
+        }
+        @media (max-width: 379px) { td input[type=number] { padding-left: 0 !important; padding-right: 0 !important; } }
+        /* โหมดรายวันมี 3 ช่อง ให้ช่อง Productivity เต็มแถว */
+        .daily-mode #prodBox { grid-column: 1 / -1; }
+
+        #settingsDialog { width: min(28rem, calc(100vw - 1.5rem)); max-height: 90vh; margin: auto; padding: 0; border: 0; border-radius: 0.75rem; }
+        #settingsDialog::backdrop { background: rgba(17, 24, 39, 0.6); }
     </style>
 </head>
-<body class="p-4 md:p-6 pb-20">
+<body>
 
-    <div class="max-w-3xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden relative">
+    <div class="max-w-3xl lg:max-w-6xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden relative">
         
-        <button id="installBtn" class="hidden absolute top-4 right-20 bg-white text-blue-600 border border-blue-600 px-3 py-1 rounded-full text-xs font-bold shadow-md hover:bg-blue-50 z-10 flex items-center">
-            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-            ติดตั้งแอป
-        </button>
-
-         <div class="bg-blue-600 p-6 text-white flex items-center gap-4">
+         <div class="bg-blue-600 p-4 sm:p-6 text-white flex items-center gap-3 sm:gap-4">
             <div class="flex-shrink-0 bg-white p-1 rounded-full shadow-lg">
-                <img src="nurse-icon.png" alt="Logo" class="w-16 h-16 rounded-full object-cover shadow-sm">
+                <img src="nurse-icon.png" alt="Logo" class="w-12 h-12 sm:w-16 sm:h-16 rounded-full object-cover shadow-sm">
             </div>
-            <div>
-                <h1 class="text-2xl font-bold leading-tight">🏥 โปรแกรมคำนวณ<br>อัตรากำลังพยาบาล</h1>
-                <p class="text-blue-100 text-sm mt-1">Nursing Workforce Calculation System</p>
+            <div class="flex-1 min-w-0">
+                <h1 class="text-lg sm:text-2xl font-bold leading-tight">🏥 โปรแกรมคำนวณ<br class="lg:hidden">อัตรากำลังพยาบาล</h1>
+                <p class="text-blue-100 text-xs sm:text-sm mt-1">Nursing Workforce Calculation System</p>
             </div>
+            <button type="button" id="settingsBtn" onclick="openSettings()" aria-label="ตั้งค่า" title="ตั้งค่า" class="flex-shrink-0 self-start flex items-center justify-center gap-2 h-11 min-w-[44px] px-3 rounded-lg border border-white/40 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-white transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><circle cx="12" cy="12" r="3" stroke-width="2"></circle></svg>
+                <span class="hidden sm:inline text-sm font-semibold">ตั้งค่า</span>
+            </button>
         </div>
 
-        <div class="p-6 space-y-6">
+        <div class="p-3 sm:p-6 space-y-6">
 
             <div class="bg-gray-50 p-4 rounded-lg border border-gray-300 shadow-sm relative">
                 <div class="absolute top-0 right-0 -mt-2 -mr-2 w-4 h-4 bg-red-500 rounded-full animate-ping hidden" id="saveIndicator"></div>
@@ -82,27 +103,27 @@
                     </div>
                 </div>
                 
-                <div class="flex flex-wrap gap-2 pt-2 border-t border-gray-200 mt-4">
-                    <button onclick="saveUnit(this)" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded shadow flex items-center transition text-sm font-semibold">
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 pt-3 border-t border-gray-200 mt-4">
+                    <button onclick="saveUnit(this)" class="bg-green-600 hover:bg-green-700 text-white px-3 sm:px-4 py-2 min-h-[44px] rounded shadow flex items-center justify-center transition text-sm font-semibold">
                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
                         บันทึก (Save)
                     </button>
-                    <button onclick="deleteUnit()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded shadow flex items-center transition text-sm">
+                    <button onclick="deleteUnit()" class="bg-red-500 hover:bg-red-600 text-white px-3 sm:px-4 py-2 min-h-[44px] rounded shadow flex items-center justify-center transition text-sm">
                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                         ลบ (Delete)
                     </button>
-                    <button onclick="clearForm()" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded shadow flex items-center transition text-sm">
+                    <button onclick="clearForm()" class="col-span-2 sm:col-auto bg-gray-500 hover:bg-gray-600 text-white px-3 sm:px-4 py-2 min-h-[44px] rounded shadow flex items-center justify-center transition text-sm">
                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                         ล้างค่า (New)
                     </button>
-                    <div class="flex-grow"></div>
+                    <div class="hidden sm:block flex-grow"></div>
                     
-                    <button onclick="exportToExcel()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded shadow flex items-center transition text-sm font-semibold">
+                    <button onclick="exportToExcel()" class="bg-green-500 hover:bg-green-600 text-white px-3 sm:px-4 py-2 min-h-[44px] rounded shadow flex items-center justify-center transition text-sm font-semibold">
                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                         Export Excel
                     </button>
 
-                    <button onclick="generatePDF()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded shadow flex items-center transition text-sm font-semibold">
+                    <button onclick="generatePDF()" class="bg-purple-600 hover:bg-purple-700 text-white px-3 sm:px-4 py-2 min-h-[44px] rounded shadow flex items-center justify-center transition text-sm font-semibold">
                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                         พิมพ์ PDF
                     </button>
@@ -110,16 +131,19 @@
             </div>
             
             <div class="flex justify-center -mb-2">
-                <div class="bg-gray-200 p-1 rounded-lg flex relative shadow-inner">
-                    <button onclick="switchMode('annual')" id="btnAnnual" class="px-6 py-2 rounded-md text-sm font-bold transition-all duration-300 shadow bg-white text-blue-600 w-40">
+                <div class="bg-gray-200 p-1 rounded-lg flex w-full sm:w-auto relative shadow-inner">
+                    <button onclick="switchMode('annual')" id="btnAnnual" class="flex-1 sm:flex-none sm:w-52 px-2 sm:px-4 py-2 min-h-[44px] rounded-md text-sm font-bold transition-all duration-300 shadow bg-white text-blue-600">
                         📅 แผนรายปี (FTE)
                     </button>
-                    <button onclick="switchMode('daily')" id="btnDaily" class="px-6 py-2 rounded-md text-sm font-bold transition-all duration-300 text-gray-500 hover:text-gray-700 w-40">
+                    <button onclick="switchMode('daily')" id="btnDaily" class="flex-1 sm:flex-none sm:w-52 px-2 sm:px-4 py-2 min-h-[44px] rounded-md text-sm font-bold transition-all duration-300 text-gray-500 hover:text-gray-700">
                         ☀️ จัดเวรรายวัน (Daily)
                     </button>
                 </div>
             </div>
 
+            <!-- จอใหญ่: ซ้าย = กรอกข้อมูล, ขวา = ผลลัพธ์ -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <div class="space-y-6 min-w-0">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">ประเภทหอผู้ป่วย (Ward Type)</label>
@@ -139,10 +163,10 @@
                 </div>
             </div>
 
-            <div class="bg-orange-50 p-5 rounded-lg border border-orange-200">
+            <div class="bg-orange-50 p-3 sm:p-5 rounded-lg border border-orange-200">
                 <h3 class="text-sm font-bold text-orange-800 mb-4 uppercase tracking-wider border-b pb-2 border-orange-200 flex justify-between items-center">
                     <span>ขั้นตอนที่2 คำนวณค่า NHPPD ตามประเภทผู้ป่วย(Warstler, 1970) </span>
-                    <button onclick="resetNHPPDTable()" class="text-xs text-orange-400 hover:text-orange-600 font-normal underline">รีค่าเริ่มต้น</button>
+                    <button onclick="resetNHPPDTable()" class="text-xs text-orange-400 hover:text-orange-600 font-normal underline whitespace-nowrap flex-shrink-0 ml-2 min-h-[44px]">รีค่าเริ่มต้น</button>
                 </h3>
                 
                 <div class="overflow-x-auto mb-4">
@@ -217,7 +241,7 @@
                 </div>
             </div>
 
-            <div class="bg-gray-50 p-5 rounded-lg border border-gray-200 transition-colors duration-300" id="paramSection">
+            <div class="bg-gray-50 p-3 sm:p-5 rounded-lg border border-gray-200 transition-colors duration-300" id="paramSection">
                 <h3 class="text-sm font-bold text-gray-600 mb-4 uppercase tracking-wider border-b pb-2 border-gray-200">
                     ขั้นตอนที่3 หา FTE โดยใส่ค่าตัวแปรการคำนวณ (Parameters)
                 </h3>
@@ -248,7 +272,7 @@
 
                 <div class="bg-white p-3 rounded border border-blue-100 shadow-sm text-center">
                     <p class="text-[10px] text-gray-400 uppercase font-bold mb-1 tracking-wider">สูตรการคำนวณ FTE (1 FTE = 2,368 ชม.)</p>
-                    <div class="text-sm text-gray-700 font-medium overflow-x-auto whitespace-nowrap">
+                    <div class="text-sm text-gray-700 font-medium leading-relaxed">
                         <span class="text-blue-600 font-bold">FTE</span> = 
                         ( <span class="text-gray-900">ADC</span> × <span class="text-gray-900">NHPPD</span> × <span class="text-gray-900">Constant</span> × <span class="text-gray-900">Benefit</span> ) 
                         ÷ <span class="text-gray-900">ชม.ทำงาน</span>
@@ -256,7 +280,8 @@
                 </div>
             </div>
 
-            <hr class="border-gray-100">
+            </div>
+            <div class="space-y-6 min-w-0">
 
             <div class="text-center">
                 <p class="text-gray-500 mb-1 text-sm" id="step4Label">ขั้นตอนที่4 อัตรากำลัง FTE ที่ต้องการ (100%)</p>
@@ -264,7 +289,7 @@
                 <p class="text-gray-400 text-xs mt-1 uppercase tracking-widest">Full Time Equivalent</p>
             </div>
 
-            <div class="bg-gray-800 text-white rounded-xl p-6 shadow-inner relative overflow-hidden">
+            <div class="bg-gray-800 text-white rounded-xl p-4 sm:p-6 shadow-inner relative overflow-hidden">
                 <div class="absolute top-0 right-0 -mt-2 -mr-2 w-24 h-24 bg-white opacity-5 rounded-full blur-xl"></div>
                 
                 <h3 class="text-center text-yellow-400 text-sm font-semibold mb-4 uppercase tracking-widest">
@@ -312,19 +337,17 @@
                 <h3 class="text-center text-blue-800 text-sm font-bold mb-3 uppercase border-b pb-2 w-full">
                     เปรียบเทียบอัตรากำลัง (Gap & Productivity Analysis)
                 </h3>
-                <div class="w-full flex flex-col md:flex-row gap-4 items-center justify-center">
+                <div id="compareGrid" class="w-full grid grid-cols-2 gap-3 items-center">
                     <div class="flex-1 w-full">
                         <label class="block text-xs text-gray-600 mb-1 text-center" id="currentStaffLabel">จำนวนคนที่มีอยู่จริง (Current Staff)</label>
                         <input type="number" id="currentStaff" placeholder="ระบุจำนวน" oninput="calculate()" class="w-full text-center text-2xl font-bold p-2 border border-gray-300 rounded focus:border-blue-500 focus:ring-0">
                     </div>
-                    <div class="flex-none text-gray-400">vs</div>
                     <div class="flex-1 w-full text-center p-2 rounded-lg bg-gray-100 transition-all duration-300" id="gapBox">
                         <p class="text-xs text-gray-500 mb-1">ผลต่าง (Gap)</p>
                         <div class="text-3xl font-bold text-gray-400" id="gapResult">-</div>
                         <p class="text-[10px] mt-1" id="gapText">รอข้อมูล</p>
                     </div>
 
-                    <div class="flex-none text-gray-400">-></div>
                     <div class="flex-1 w-full" id="dutyStaffWrap">
                         <label for="dutyStaff" class="block text-xs text-gray-600 mb-1 text-center">คนขึ้นเวรจริงเฉลี่ย/วัน (รวมทุกเวร)</label>
                         <input type="number" id="dutyStaff" min="0" step="0.1" placeholder="ระบุจำนวน" oninput="calculate()" class="w-full text-center text-2xl font-bold p-2 border border-gray-300 rounded focus:border-blue-500 focus:ring-0">
@@ -338,24 +361,10 @@
                     </div>
             </div>
 
-            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm mt-4">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-sm font-bold text-gray-700 flex items-center">
-                        <svg class="w-4 h-4 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
-                        แนวโน้มภาระงานย้อนหลัง (Workforce Trends)
-                    </h3>
-                    <button onclick="clearHistory()" class="text-xs text-red-400 hover:text-red-600 underline">ล้างประวัติกราฟ</button>
-                </div>
-                <div class="h-64 w-full">
-                    <canvas id="trendChart"></canvas>
-                </div>
-                <p class="text-xs text-gray-400 mt-2 text-center">*กราฟจะอัปเดตเมื่อกดปุ่ม "บันทึก"</p>
-            </div>
-
             <div class="bg-blue-50 p-4 rounded-lg border border-blue-100 mt-6">
                 <div class="flex justify-between items-end mb-3">
                     <h3 class="text-blue-800 font-semibold">ขั้นตอนที่6 แนะนำการจัดเวร (Daily Shift Plan)</h3>
-                    <div class="text-[10px] text-blue-500 bg-white px-2 py-1 rounded border border-blue-100">
+                    <div class="whitespace-nowrap flex-shrink-0 ml-2 text-[10px] text-blue-500 bg-white px-2 py-1 rounded border border-blue-100">
                         รวม: <span id="totalShiftPct" class="font-bold">100</span>%
                     </div>
                 </div>
@@ -391,6 +400,22 @@
                     </div>
                 </div>
                 <p class="text-xs text-blue-400 mt-3 text-center">*หมายเหตุ: คำนวณจากจำนวนคนขึ้นปฏิบัติงานจริง (Daily Staff) โดยอิงตาม % ที่กำหนด</p>
+            </div>
+            </div>
+            </div>
+
+            <div class="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-sm mt-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-sm font-bold text-gray-700 flex items-center">
+                        <svg class="w-4 h-4 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
+                        แนวโน้มภาระงานย้อนหลัง (Workforce Trends)
+                    </h3>
+                    <button onclick="clearHistory()" class="text-xs text-red-600 hover:text-red-700 underline min-h-[44px] px-2">ล้างประวัติกราฟ</button>
+                </div>
+                <div class="relative h-64 w-full min-w-0">
+                    <canvas id="trendChart"></canvas>
+                </div>
+                <p class="text-xs text-gray-400 mt-2 text-center">*กราฟจะอัปเดตเมื่อกดปุ่ม "บันทึก"</p>
             </div>
 
             <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm mt-8">
@@ -570,6 +595,32 @@
         </div>
     </div>
     
+    <dialog id="settingsDialog" aria-labelledby="settingsTitle">
+        <div class="bg-blue-600 text-white px-4 py-3 flex justify-between items-center">
+            <h2 id="settingsTitle" class="font-bold text-lg">ตั้งค่า</h2>
+            <button type="button" onclick="closeSettings()" aria-label="ปิดหน้าต่างตั้งค่า" class="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-blue-700">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <div class="p-4 space-y-5 text-gray-700">
+            <section>
+                <h3 class="font-bold mb-1">ติดตั้งแอป</h3>
+                <p class="text-sm" id="installStatus"></p>
+                <ol class="hidden list-decimal pl-5 mt-2 space-y-1 text-sm" id="installSteps"></ol>
+                <button type="button" id="installBtn" onclick="installApp()" class="hidden mt-3 w-full min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg px-4 py-2">ติดตั้งแอปในเครื่องนี้</button>
+            </section>
+            <section class="border-t border-gray-200 pt-4">
+                <h3 class="font-bold mb-1">ใช้งานออฟไลน์</h3>
+                <p class="text-sm" id="offlineStatus">กำลังตรวจสอบ...</p>
+            </section>
+            <section class="border-t border-gray-200 pt-4">
+                <h3 class="font-bold mb-1">เวอร์ชัน</h3>
+                <p class="text-sm">เวอร์ชันที่ใช้อยู่: <span id="appVersion"></span></p>
+                <button type="button" id="updateBtn" onclick="updateApp()" class="mt-3 w-full min-h-[44px] border border-gray-300 hover:bg-gray-50 font-semibold rounded-lg px-4 py-2">โหลดเวอร์ชันล่าสุด</button>
+            </section>
+        </div>
+    </dialog>
+
     <div id="dailyModal" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden z-50 flex items-center justify-center p-4 backdrop-blur-sm transition-opacity duration-300">
         <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto transform scale-100 transition-transform duration-300">
             
@@ -708,26 +759,103 @@
         });
       }
 
-      let deferredPrompt;
-      const installBtn = document.getElementById('installBtn');
+      // ---------- ตั้งค่า / ติดตั้งแอป ----------
+      const APP_VERSION = '4 (28 ธ.ค. 2569)'; // แก้พร้อมกับ CACHE_NAME ใน sw.js
+      let deferredPrompt = null;
+      let justInstalled = false;
 
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
-        installBtn.classList.remove('hidden');
+        renderInstall();
+      });
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        justInstalled = true;
+        renderInstall();
+      });
 
-        installBtn.addEventListener('click', (e) => {
-          installBtn.classList.add('hidden');
-          deferredPrompt.prompt();
-          deferredPrompt.userChoice.then((choiceResult) => {
-            if (choiceResult.outcome === 'accepted') {
-              console.log('User accepted the A2HS prompt');
-            } else {
-              console.log('User dismissed the A2HS prompt');
-            }
-            deferredPrompt = null;
-          });
-        });
+      function installState() {
+        const ua = navigator.userAgent;
+        const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+        const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+        if (standalone) return { text: 'กำลังใช้งานแบบแอปอยู่แล้ว' };
+        if (justInstalled) return { text: 'ติดตั้งแล้ว เปิดได้จากไอคอน NWFC ในเครื่อง' };
+        if (deferredPrompt) return { text: 'เปิดจากไอคอนในเครื่องได้เลย ไม่ต้องเปิดเบราว์เซอร์ก่อน', button: true };
+        if (/Line\/|FBAN|FBAV|Instagram/i.test(ua)) return {
+          text: 'เปิดอยู่ในเบราว์เซอร์ของ LINE หรือ Facebook ซึ่งติดตั้งแอปไม่ได้',
+          steps: ['แตะเมนู ⋮ หรือปุ่มแชร์ของหน้านี้', 'เลือกเปิดในเบราว์เซอร์อื่น (Safari หรือ Chrome)', 'กดตั้งค่า แล้วเลือกติดตั้งแอปอีกครั้ง']
+        };
+        if (ios) return {
+          text: 'บน iPhone และ iPad ต้องเพิ่มแอปเองจากเมนูแชร์',
+          steps: ['แตะปุ่มแชร์ของเบราว์เซอร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น)', 'เลือก "เพิ่มไปยังหน้าจอโฮม"', 'แตะ "เพิ่ม"']
+        };
+        if (/Android/.test(ua)) return {
+          text: 'ถ้าเคยติดตั้งแล้ว ให้เปิดจากไอคอน NWFC ถ้ายัง ให้ติดตั้งจากเมนูเบราว์เซอร์',
+          steps: ['แตะเมนู ⋮ ของเบราว์เซอร์', 'เลือก "ติดตั้งแอป" หรือ "เพิ่มลงในหน้าจอหลัก"']
+        };
+        if (/Macintosh/.test(ua) && /Safari\//.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua)) return {
+          text: 'บน Safari ของ Mac ให้เพิ่มแอปลงใน Dock',
+          steps: ['เปิดเมนู ไฟล์ (File) หรือกดปุ่มแชร์', 'เลือก "เพิ่มไปยัง Dock" (Add to Dock)']
+        };
+        if (/Firefox\//.test(ua)) return { text: 'Firefox บนคอมอาจไม่รองรับการติดตั้ง แนะนำให้เปิดหน้านี้ใน Chrome หรือ Edge' };
+        return {
+          text: 'ถ้าเคยติดตั้งแล้ว ให้เปิดจากไอคอน NWFC ถ้ายัง ให้ติดตั้งจากเบราว์เซอร์',
+          steps: ['ดูไอคอนติดตั้งที่ด้านขวาของช่องที่อยู่เว็บ หรือเปิดเมนู ⋮', 'เลือก "ติดตั้ง"']
+        };
+      }
+
+      function renderInstall() {
+        const st = installState();
+        document.getElementById('installStatus').textContent = st.text;
+        document.getElementById('installBtn').classList.toggle('hidden', !st.button);
+        const ol = document.getElementById('installSteps');
+        ol.replaceChildren(...(st.steps || []).map(t => {
+          const li = document.createElement('li');
+          li.textContent = t;
+          return li;
+        }));
+        ol.classList.toggle('hidden', !st.steps);
+      }
+
+      async function installApp() {
+        if (!deferredPrompt) return;
+        const prompt = deferredPrompt;
+        deferredPrompt = null; // เรียกได้ครั้งเดียวต่อ event
+        prompt.prompt();
+        const choice = await prompt.userChoice;
+        if (choice.outcome === 'accepted') justInstalled = true;
+        renderInstall();
+      }
+
+      async function renderOffline() {
+        const el = document.getElementById('offlineStatus');
+        let ready = false;
+        try {
+          ready = !!(await navigator.serviceWorker.getRegistration())?.active && !!(await caches.match('./index.html'));
+        } catch (err) { /* เบราว์เซอร์ไม่รองรับหรือปิดไว้ */ }
+        el.textContent = ready
+          ? 'พร้อมใช้ เปิดหน้านี้ได้แม้ไม่มีเน็ต'
+          : 'ยังไม่พร้อม ให้ต่อเน็ตแล้วเปิดหน้านี้ใหม่อีกครั้ง หรือเบราว์เซอร์นี้อาจไม่รองรับ';
+      }
+
+      async function updateApp() {
+        if (!navigator.onLine) { alert('ต้องต่ออินเทอร์เน็ตก่อนจึงจะโหลดเวอร์ชันล่าสุดได้'); return; }
+        if (!confirm('หน้าจะโหลดใหม่ ข้อมูลที่ยังไม่ได้กดบันทึกจะหาย ต้องการทำต่อหรือไม่?')) return;
+        try { await (await navigator.serviceWorker.getRegistration())?.update(); } catch (err) { /* โหลดหน้าใหม่ได้ตามปกติ */ }
+        location.reload();
+      }
+
+      function openSettings() {
+        document.getElementById('appVersion').textContent = APP_VERSION;
+        renderInstall();
+        renderOffline();
+        document.getElementById('settingsDialog').showModal();
+      }
+      function closeSettings() { document.getElementById('settingsDialog').close(); }
+      // แตะพื้นหลังเพื่อปิด
+      document.getElementById('settingsDialog').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeSettings();
       });
     </script>
 
@@ -1244,6 +1372,7 @@
             currentMode = mode;
             document.getElementById('annualFormula').classList.toggle('hidden', mode === 'daily');
             document.getElementById('dailyFormula').classList.toggle('hidden', mode !== 'daily');
+            document.getElementById('compareGrid').classList.toggle('daily-mode', mode === 'daily');
             document.getElementById('dutyStaffWrap').classList.toggle('hidden', mode === 'daily');
             const btnAnnual = document.getElementById('btnAnnual');
             const btnDaily = document.getElementById('btnDaily');
@@ -1256,8 +1385,8 @@
 
             if (mode === 'daily') {
                 // --- โหมดรายวัน ---
-                btnAnnual.className = "px-6 py-2 rounded-md text-sm font-bold transition-all duration-300 text-gray-500 hover:text-gray-700 w-40";
-                btnDaily.className = "px-6 py-2 rounded-md text-sm font-bold transition-all duration-300 shadow bg-orange-500 text-white w-40";
+                btnAnnual.className = "flex-1 sm:flex-none sm:w-52 px-2 sm:px-4 py-2 min-h-[44px] rounded-md text-sm font-bold transition-all duration-300 text-gray-500 hover:text-gray-700";
+                btnDaily.className = "flex-1 sm:flex-none sm:w-52 px-2 sm:px-4 py-2 min-h-[44px] rounded-md text-sm font-bold transition-all duration-300 shadow bg-orange-500 text-white";
                 
                 // ปรับค่าคงที่ให้เป็น 1 เพื่อให้สูตรคำนวณออกมาเป็นรายวัน
                 inpConst.value = 1;
@@ -1275,8 +1404,8 @@
 
             } else {
                 // --- โหมดแผนรายปี ---
-                btnAnnual.className = "px-6 py-2 rounded-md text-sm font-bold transition-all duration-300 shadow bg-white text-blue-600 w-40";
-                btnDaily.className = "px-6 py-2 rounded-md text-sm font-bold transition-all duration-300 text-gray-500 hover:text-gray-700 w-40";
+                btnAnnual.className = "flex-1 sm:flex-none sm:w-52 px-2 sm:px-4 py-2 min-h-[44px] rounded-md text-sm font-bold transition-all duration-300 shadow bg-white text-blue-600";
+                btnDaily.className = "flex-1 sm:flex-none sm:w-52 px-2 sm:px-4 py-2 min-h-[44px] rounded-md text-sm font-bold transition-all duration-300 text-gray-500 hover:text-gray-700";
                 
                 // คืนค่าคงที่มาตรฐาน FTE
                 if (wasDaily) {

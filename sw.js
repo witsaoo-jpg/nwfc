@@ -1,11 +1,13 @@
 // เปลี่ยนเลขเวอร์ชันทุกครั้งที่แก้ไฟล์ในระบบ
 const CACHE_PREFIX = 'nurse-app-';
-const CACHE_NAME = CACHE_PREFIX + 'v3';
+const CACHE_NAME = CACHE_PREFIX + 'v4';
 const urlsToCache = [
   './',
   './index.html',
   './manifest.json',
   './nurse-icon.png',
+  './icon-192.png',
+  './icon-512.png',
   'https://cdn.tailwindcss.com',
   'https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap',
   'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js',
